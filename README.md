@@ -1,6 +1,6 @@
 # miltoncastaneda.com
 
-Sitio personal de Milton Castañeda — Ingeniero de Ciberseguridad y Redes.
+CV en línea de Milton Castañeda — Application Support Engineer y estudiante de Ingeniería en Ciberseguridad (ITESO).
 
 🌐 Vive en: [miltoncastaneda.com](https://miltoncastaneda.com)
 
@@ -8,16 +8,13 @@ Sitio personal de Milton Castañeda — Ingeniero de Ciberseguridad y Redes.
 
 ```
 /
-├── index.html              # Landing principal (selección de camino)
-├── portafolio/             # Trayectoria profesional / CV online
-│   └── index.html
-├── servicios/              # Página de servicios para PyMEs
-│   └── index.html
+├── index.html              # CV (bilingüe ES/EN)
+├── portafolio/index.html   # Redirección al CV (enlaces antiguos)
+├── servicios/index.html    # Redirección al CV (enlaces antiguos)
 ├── assets/
-│   ├── styles.css          # Estilos compartidos
+│   ├── styles.css          # Estilos
 │   └── script.js           # i18n + interacciones
-├── CNAME                   # Dominio personalizado
-└── .nojekyll               # Desactiva procesamiento Jekyll
+└── CNAME                   # Dominio personalizado
 ```
 
 ## Stack
