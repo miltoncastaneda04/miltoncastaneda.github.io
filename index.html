@@ -3,300 +3,178 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CV de Milton Castañeda — Application Support Engineer en Stefanini Group y estudiante de Ingeniería en Ciberseguridad en ITESO. Guadalajara, México.">
+  <meta name="description" content="CV de Milton Castañeda, Application Support Engineer en Stefanini Group y estudiante de Ingeniería en Ciberseguridad en el ITESO. Guadalajara, México.">
   <meta name="author" content="Milton Castañeda">
-  <meta name="theme-color" content="#0E1726">
+  <meta name="theme-color" content="#E5E7DF">
 
-  <meta property="og:title" content="Milton Castañeda — CV">
-  <meta property="og:description" content="Application Support Engineer · análisis de logs e incidentes · Ingeniería en Ciberseguridad (ITESO).">
+  <meta property="og:title" content="Milton Castañeda, CV">
+  <meta property="og:description" content="Soporte de aplicaciones, análisis de logs e incidentes, y ciberseguridad.">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="https://miltoncastaneda.com">
 
-  <title>Milton Castañeda — CV</title>
+  <title>Milton Castañeda, CV</title>
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230E1726'/%3E%3Cpath d='M7 25V11l4 4h10l4-4v14z' fill='%23F2B544'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23B4CADF'/%3E%3Cpath d='M1 2h2v1h2V2h2v4H1z' fill='%23F6F5EE'/%3E%3Cpath d='M2 4h1v1H2zm3 0h1v1H5z' fill='%2324302B'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Young+Serif&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
 
-  <canvas id="field" aria-hidden="true"></canvas>
-
   <div class="page">
 
-    <header class="masthead">
-      <span class="issue">
-        <span data-lang="es">Curriculum vitae, edición <span class="edition">diciembre 2026</span></span>
-        <span data-lang="en" style="display:none">Curriculum vitae, <span class="edition">December 2026</span> edition</span>
-      </span>
-      <span class="status">
-        <span class="led" aria-hidden="true"></span>
-        <span data-lang="es">En línea · analizando logs en Stefanini</span>
-        <span data-lang="en" style="display:none">Online · analyzing logs at Stefanini</span>
-      </span>
-      <span class="status">
-        <span>GDL <time id="clock">--:--</time></span>
-        <span class="lang-switcher" role="group" aria-label="Idioma / Language">
-          <button data-set-lang="es" aria-pressed="true">ES</button>
-          <button data-set-lang="en" aria-pressed="false">EN</button>
-        </span>
-      </span>
-    </header>
-
-    <!-- PORTADA -->
-    <section class="cover">
-      <div>
-        <h1>Milton <span class="surname">Castañeda</span></h1>
-        <p class="dek" data-lang="es">Application Support Engineer en Stefanini Group. Estudio Ingeniería en Ciberseguridad en el ITESO y leo logs hasta encontrar la causa.</p>
-        <p class="dek" data-lang="en" style="display:none">Application Support Engineer at Stefanini Group. I study Cybersecurity Engineering at ITESO and read logs until I find the cause.</p>
-        <ul class="contact">
-          <li><a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a></li>
-          <li><a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a></li>
-          <li>Guadalajara, MX</li>
-        </ul>
-      </div>
-
-      <div class="terminal">
-        <svg class="sleeper" viewBox="0 0 86 52" aria-hidden="true">
-          <text class="zzz" x="74" y="12">z</text>
-          <g fill="#0A111D" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path class="tail" d="M20 42 C 6 40, 4 50, 18 50 L 40 50"/>
-            <g class="breath">
-              <path d="M16 50 C 14 34, 30 26, 48 27 C 62 28, 70 38, 70 50 Z"/>
-            </g>
-            <path d="M58 32 L 60 22 L 66 28 L 72 22 L 74 32 C 78 40, 72 48, 64 48 C 56 48, 52 40, 58 32 Z"/>
-            <path d="M61 38 q 2 1.6 4 0 M 67 38 q 2 1.6 4 0" fill="none"/>
-          </g>
-        </svg>
-        <div class="bar"><span>~/milton</span><span>zsh</span></div>
-<pre data-lang="es"><span class="prompt">$</span> whoami
-<span class="out">milton — soporte de aplicaciones, análisis de logs e incidentes</span>
-<span class="prompt">$</span> cat ahora.txt
-<span class="out">Stefanini Group, remoto, desde nov 2026</span>
-<span class="prompt">$</span> cat formacion.txt
-<span class="out">ITESO, Ing. en Ciberseguridad, graduación dic 2027</span>
-<span class="prompt">$</span> <span class="cursor"></span></pre>
-<pre data-lang="en" style="display:none"><span class="prompt">$</span> whoami
-<span class="out">milton — application support, log and incident analysis</span>
-<span class="prompt">$</span> cat now.txt
-<span class="out">Stefanini Group, remote, since Nov 2026</span>
-<span class="prompt">$</span> cat education.txt
-<span class="out">ITESO, B.Eng. Cybersecurity, graduating Dec 2027</span>
-<span class="prompt">$</span> <span class="cursor"></span></pre>
-      </div>
-    </section>
-
-    <!-- PERFIL -->
-    <section class="chapter">
-      <header>
-        <h2 data-lang="es">Perfil</h2>
-        <h2 data-lang="en" style="display:none">Profile</h2>
-      </header>
-      <div>
-        <p class="lede" data-lang="es">Trabajo donde las cosas fallan: logs, incidentes y redes que hay que entender rápido y documentar bien. Vengo del soporte de red en una institución financiera con más de 200 dispositivos y 6 sedes, automatizo con Python y Bash, y me muevo en Linux y Windows. Explico lo técnico en palabras que entiende quien tiene que decidir.</p>
-        <p class="lede" data-lang="en" style="display:none">I work where things break: logs, incidents and networks that have to be understood fast and documented well. I come from network support at a financial institution with 200+ devices across 6 sites, I automate with Python and Bash, and I work across Linux and Windows. I explain technical findings in words decision-makers understand.</p>
-      </div>
-    </section>
-
-    <!-- EXPERIENCIA -->
-    <section class="chapter" id="experiencia">
-      <header>
-        <h2 data-lang="es">Experiencia</h2>
-        <h2 data-lang="en" style="display:none">Experience</h2>
-        <span class="path">/var/log/carrera</span>
-      </header>
-      <ol class="log" reversed>
-        <li class="entry">
-          <div class="when"><span class="now">2026-11 → <span data-lang="es">hoy</span><span data-lang="en" style="display:none">now</span></span><br><span data-lang="es">remoto</span><span data-lang="en" style="display:none">remote</span></div>
-          <div>
-            <h3>Application Support Engineer, Log &amp; Incident Analysis</h3>
-            <p class="org">Stefanini Group</p>
-            <p data-lang="es">Soporte de aplicaciones con enfoque en análisis de logs y de incidentes.</p>
-            <p data-lang="en" style="display:none">Application support focused on log analysis and incident analysis.</p>
-          </div>
-        </li>
-        <li class="entry">
-          <div class="when">2025-11 → 2026-10<br>Guadalajara</div>
-          <div>
-            <h3 data-lang="es">Network Support Intern, soporte de red y seguridad perimetral</h3>
-            <h3 data-lang="en" style="display:none">Network Support Intern, network support &amp; perimeter security</h3>
-            <p class="org">BANSI S.A.</p>
-            <ul data-lang="es">
-              <li>Resolví sin guía previa y bajo presión una caída de red en cajeros automáticos: aislé la causa raíz, apliqué la corrección y la validé de punta a punta.</li>
-              <li>Coordiné la migración de más de 100 extensiones VoIP sin interrumpir el servicio; configuré switches y telefonía IP.</li>
-              <li>Escribí scripts en Python y Bash para análisis de logs, respaldos e inventario de equipos, que redujeron el diagnóstico manual.</li>
-              <li>Administré los puntos de acceso Extreme Networks y monitoreé la conectividad de 6 sedes; generé reportes de ISP y apoyé el mantenimiento del centro de datos.</li>
-            </ul>
-            <ul data-lang="en" style="display:none">
-              <li>Independently resolved an undocumented ATM network outage under time pressure: isolated the root cause, implemented a fix and validated it end to end.</li>
-              <li>Coordinated a migration of 100+ VoIP endpoints with zero service disruption; configured switches and IP telephony.</li>
-              <li>Wrote Python and Bash scripts for log parsing, backups and device inventory, reducing manual diagnostic time.</li>
-              <li>Managed Extreme Networks access points and monitored connectivity across 6 sites; produced ISP reports and supported data center maintenance.</li>
-            </ul>
-            <p class="stack">voip · extreme networks · switching · python · bash</p>
-          </div>
-        </li>
-        <li class="entry">
-          <div class="when">2022-05 → 2022-09<br>Guadalajara</div>
-          <div>
-            <h3 data-lang="es">Bilingual Customer Support, retención y ventas</h3>
-            <h3 data-lang="en" style="display:none">Bilingual Customer Support, retention &amp; sales</h3>
-            <p class="org">TP (Teleperformance)</p>
-            <p data-lang="es">Atención telefónica bilingüe a clientes de Estados Unidos, con meta de resolución al primer contacto, retención de clientes en riesgo y venta según sus necesidades.</p>
-            <p data-lang="en" style="display:none">Bilingual phone support for US customers, aiming for first-contact resolution, retaining at-risk customers and upselling based on their needs.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- FORMACIÓN -->
-    <section class="chapter">
-      <header>
-        <h2 data-lang="es">Formación</h2>
-        <h2 data-lang="en" style="display:none">Education</h2>
-      </header>
-      <ol class="log">
-        <li class="entry">
-          <div class="when">2023-08 → 2027-12</div>
-          <div>
-            <h3 data-lang="es">Ingeniería en Ciberseguridad</h3>
-            <h3 data-lang="en" style="display:none">B.Eng. in Cybersecurity</h3>
-            <p class="org">ITESO, Universidad Jesuita de Guadalajara</p>
-            <p data-lang="es">Promedio 3.56/4.0 y beca académica. Redes empresariales (MPLS, BGP, VRF), Linux, criptografía, análisis forense y seguridad ofensiva y defensiva.</p>
-            <p data-lang="en" style="display:none">GPA 3.56/4.0, academic scholarship. Enterprise networking (MPLS, BGP, VRF), Linux, cryptography, digital forensics, and offensive and defensive security.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- CERTIFICACIONES -->
-    <section class="chapter" id="certificaciones">
-      <header>
-        <h2 data-lang="es">Certificaciones</h2>
-        <h2 data-lang="en" style="display:none">Certifications</h2>
-      </header>
-      <table class="creds">
-        <tr>
-          <td class="name">eJPTv2</td>
-          <td class="issuer">INE Security</td>
-          <td class="check"><span class="ok">✓</span> <span data-lang="es">abr 2026</span><span data-lang="en" style="display:none">Apr 2026</span></td>
-        </tr>
-        <tr>
-          <td class="name">Fortinet NSE 2</td>
-          <td class="issuer">Fortinet</td>
-          <td class="check"><span class="ok">✓</span> <a href="https://www.credly.com/earner/earned/badge/539afbf9-ba85-4499-84f5-83f56f8d5177" target="_blank" rel="noopener">539afbf9</a></td>
-        </tr>
-        <tr>
-          <td class="name">Fortinet NSE 1</td>
-          <td class="issuer">Fortinet</td>
-          <td class="check"><span class="ok">✓</span> <a href="https://www.credly.com/earner/earned/badge/071974cd-3064-454a-a83f-d88bd78e6a74" target="_blank" rel="noopener">071974cd</a></td>
-        </tr>
-        <tr>
-          <td class="name">CompTIA Security+</td>
-          <td class="issuer">CompTIA</td>
-          <td class="check"><span data-lang="es">en curso · 1T 2027</span><span data-lang="en" style="display:none">in progress · Q1 2027</span></td>
-        </tr>
-        <tr>
-          <td class="name">ISC² Candidate</td>
-          <td class="issuer">ISC²</td>
-          <td class="check"><span data-lang="es">miembro candidato</span><span data-lang="en" style="display:none">candidate member</span></td>
-        </tr>
-      </table>
-    </section>
-
-    <!-- PROYECTOS -->
-    <section class="chapter">
-      <header>
-        <h2 data-lang="es">Proyectos</h2>
-        <h2 data-lang="en" style="display:none">Projects</h2>
-        <span class="path">~/lab</span>
-      </header>
-      <div class="projects">
-        <article class="project">
-          <h3 data-lang="es">Cadena de custodia digital <span class="state">en desarrollo</span></h3>
-          <h3 data-lang="en" style="display:none">Digital chain of custody <span class="state">in progress</span></h3>
-          <p data-lang="es">Alertas de SIEM, verificación criptográfica de integridad y llaves gestionadas en la nube (KMS, S3 Object Lock) para que la evidencia no se pueda alterar.</p>
-          <p data-lang="en" style="display:none">SIEM alerting, cryptographic integrity checks and cloud-managed keys (KMS, S3 Object Lock) so evidence cannot be tampered with.</p>
-        </article>
-        <article class="project">
-          <h3 data-lang="es">Linux endurecido y monitoreado</h3>
-          <h3 data-lang="en" style="display:none">Hardened, monitored Linux</h3>
-          <p data-lang="es">Servidores Rocky Linux desde cero con SELinux, Firewalld y SSH por llaves; monitoreo con Wazuh y Zabbix/Grafana y respaldos con validación programada.</p>
-          <p data-lang="en" style="display:none">Rocky Linux servers from scratch with SELinux, Firewalld and key-based SSH; monitoring with Wazuh and Zabbix/Grafana, and backups with scheduled validation.</p>
-        </article>
-        <article class="project">
-          <h3 data-lang="es">Laboratorio de pentesting multiobjetivo</h3>
-          <h3 data-lang="en" style="display:none">Multi-target pentesting lab</h3>
-          <p data-lang="es">Cuatro máquinas en una topología segmentada con DMZ: Drupalgeddon2, escalada por SUID, pivoting con proxy SOCKS y crackeo de hashes.</p>
-          <p data-lang="en" style="display:none">Four machines in a segmented topology with a DMZ: Drupalgeddon2, SUID privilege escalation, SOCKS proxy pivoting and hash cracking.</p>
-        </article>
-        <article class="project">
-          <h3>Wazuh + Sysmon</h3>
-          <p data-lang="es">SIEM integrado con Sysmon en Windows para detectar procesos y analizar eventos, incluido el problema de auditpol en sistemas que no están en inglés.</p>
-          <p data-lang="en" style="display:none">SIEM integrated with Sysmon on Windows to detect processes and analyze events, including the auditpol issue on non-English systems.</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- HABILIDADES -->
-    <section class="chapter">
-      <header>
-        <h2 data-lang="es">Herramientas</h2>
-        <h2 data-lang="en" style="display:none">Toolkit</h2>
-      </header>
-      <div>
-        <div class="skills">
-          <div>
-            <h3 data-lang="es">Seguridad y monitoreo</h3>
-            <h3 data-lang="en" style="display:none">Security &amp; monitoring</h3>
-            <ul><li>Wazuh</li><li>Zabbix / Grafana</li><li>Wireshark</li><li>Nmap</li><li>Metasploit</li></ul>
-          </div>
-          <div>
-            <h3 data-lang="es">Sistemas y redes</h3>
-            <h3 data-lang="en" style="display:none">Systems &amp; networks</h3>
-            <ul><li>Linux (Rocky, Kali)</li><li>Windows Server</li><li>TCP/IP, DNS, HTTP(S)</li><li>MPLS, BGP, VRF</li><li>VoIP, Extreme Networks</li></ul>
-          </div>
-          <div>
-            <h3 data-lang="es">Código</h3>
-            <h3 data-lang="en" style="display:none">Code</h3>
-            <ul><li>Python</li><li>Bash</li><li>SQL</li><li>C</li><li>Git</li></ul>
-          </div>
-        </div>
-        <p class="languages" data-lang="es">Hablo español (nativo) e inglés (profesional), y estoy aprendiendo neerlandés.</p>
-        <p class="languages" data-lang="en" style="display:none">I speak Spanish (native) and English (professional), and I'm learning Dutch.</p>
-      </div>
-    </section>
-
-    <footer class="colophon">
-      <span data-lang="es">© 2026 Milton Castañeda. Compuesto en Newsreader e IBM Plex Mono, supervisado por un gato.</span>
-      <span data-lang="en" style="display:none">© 2026 Milton Castañeda. Set in Newsreader and IBM Plex Mono, supervised by a cat.</span>
-      <nav>
-        <a href="mailto:info@miltoncastaneda.com">Email</a>
+    <header class="top">
+      <a class="home" href="/">Milton Castañeda</a>
+      <nav class="links">
+        <a href="mailto:info@miltoncastaneda.com" data-lang="es">Correo</a>
+        <a href="mailto:info@miltoncastaneda.com" data-lang="en" style="display:none">Email</a>
         <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a>
         <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a>
+        <span class="lang-switcher" role="group" aria-label="Idioma / Language">
+          <button data-set-lang="es" aria-pressed="true">es</button>
+          <button data-set-lang="en" aria-pressed="false">en</button>
+        </span>
       </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Milton Castañeda</h1>
+      <p class="intro" data-lang="es">Hago soporte de aplicaciones en Stefanini Group: leo logs, sigo incidentes hasta su causa y los explico para que alguien pueda decidir. Estudio Ingeniería en Ciberseguridad en el ITESO y vivo en Guadalajara.</p>
+      <p class="intro" data-lang="en" style="display:none">I do application support at Stefanini Group: I read logs, follow incidents back to their cause and explain them so someone can make a call. I study Cybersecurity Engineering at ITESO and live in Guadalajara.</p>
+
+      <figure class="scene">
+        <canvas id="scene" width="240" height="72" role="img" aria-label="Escena en pixel art: Nala, una perrita blanca, le ladra a un gato que está en un árbol; Chapo, una perrita negra, duerme; y un hámster está junto a un frasco de chocolate."></canvas>
+        <figcaption>
+          <span data-lang="es">Nala le ladra al árbol desde hace diez minutos. El gato no piensa bajar. Chapo ni se enteró, y el hámster ya encontró el chocolate.</span>
+          <span data-lang="en" style="display:none">Nala has been barking at the tree for ten minutes. The cat isn't coming down. Chapo slept through all of it, and the hamster found the chocolate.</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="block" id="experiencia">
+      <h2 data-lang="es">Experiencia</h2>
+      <h2 data-lang="en" style="display:none">Experience</h2>
+      <div class="items">
+
+        <article class="item">
+          <p class="when"><span data-lang="es">Desde noviembre de 2026, remoto</span><span data-lang="en" style="display:none">Since November 2026, remote</span></p>
+          <h3>Application Support Engineer, Log &amp; Incident Analysis</h3>
+          <p class="where">Stefanini Group</p>
+          <p data-lang="es">Soporte de aplicaciones con enfoque en análisis de logs y de incidentes.</p>
+          <p data-lang="en" style="display:none">Application support focused on log analysis and incident analysis.</p>
+        </article>
+
+        <article class="item">
+          <p class="when"><span data-lang="es">Noviembre de 2025 a octubre de 2026, Guadalajara</span><span data-lang="en" style="display:none">November 2025 to October 2026, Guadalajara</span></p>
+          <h3>Network Support Intern</h3>
+          <p class="where">BANSI S.A.</p>
+          <ul data-lang="es">
+            <li>Una caída de red en cajeros automáticos, sin documentación y con prisa: encontré la causa, la corregí y validé que todo funcionara de punta a punta.</li>
+            <li>Coordiné la migración de más de 100 extensiones VoIP sin cortar el servicio, además de configurar switches y telefonía IP.</li>
+            <li>Escribí scripts en Python y Bash para revisar logs, sacar respaldos e inventariar equipos, y así bajar el tiempo de diagnóstico manual.</li>
+            <li>Administré los puntos de acceso Extreme Networks y monitoreé la conectividad de 6 sedes y más de 200 equipos de red. También hice reportes de ISP y apoyé en el centro de datos.</li>
+          </ul>
+          <ul data-lang="en" style="display:none">
+            <li>An ATM network outage with no documentation and no time: I found the cause, fixed it and validated everything end to end.</li>
+            <li>Coordinated a migration of 100+ VoIP endpoints without a service interruption, and configured switches and IP telephony.</li>
+            <li>Wrote Python and Bash scripts to parse logs, run backups and inventory devices, cutting manual diagnostic time.</li>
+            <li>Managed Extreme Networks access points and monitored connectivity for 6 sites and 200+ network devices. Also produced ISP reports and supported the data center.</li>
+          </ul>
+        </article>
+
+        <article class="item">
+          <p class="when"><span data-lang="es">Mayo a septiembre de 2022, Guadalajara</span><span data-lang="en" style="display:none">May to September 2022, Guadalajara</span></p>
+          <h3>Bilingual Customer Support</h3>
+          <p class="where">TP (Teleperformance)</p>
+          <p data-lang="es">Atención telefónica en inglés a clientes de Estados Unidos. Resolvía problemas de cuenta en la primera llamada cuando se podía, retenía clientes a punto de irse y vendía lo que de verdad les servía.</p>
+          <p data-lang="en" style="display:none">Phone support in English for US customers. I solved account issues on the first call whenever possible, kept customers who were about to leave and sold what actually fit them.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-lang="es">Estudios</h2>
+      <h2 data-lang="en" style="display:none">Education</h2>
+      <div class="items">
+        <article class="item">
+          <p class="when"><span data-lang="es">Agosto de 2023 a diciembre de 2027</span><span data-lang="en" style="display:none">August 2023 to December 2027</span></p>
+          <h3 data-lang="es">Ingeniería en Ciberseguridad</h3>
+          <h3 data-lang="en" style="display:none">B.Eng. in Cybersecurity</h3>
+          <p class="where">ITESO, Universidad Jesuita de Guadalajara</p>
+          <p data-lang="es">Promedio de 3.56 sobre 4 y beca académica. Redes empresariales con MPLS, BGP y VRF, Linux, criptografía, análisis forense y seguridad ofensiva y defensiva.</p>
+          <p data-lang="en" style="display:none">GPA 3.56 out of 4 with an academic scholarship. Enterprise networking with MPLS, BGP and VRF, Linux, cryptography, forensics, and offensive and defensive security.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-lang="es">Certificaciones</h2>
+      <h2 data-lang="en" style="display:none">Certifications</h2>
+      <div class="items">
+        <ul class="creds">
+          <li><strong>eJPTv2</strong>, INE Security <span class="soft" data-lang="es">(abril de 2026)</span><span class="soft" data-lang="en" style="display:none">(April 2026)</span></li>
+          <li><strong>Fortinet NSE 1 y NSE 2</strong> <span class="soft" data-lang="es">(octubre de 2026,</span><span class="soft" data-lang="en" style="display:none">(October 2026,</span> <a href="https://www.credly.com/earner/earned/badge/071974cd-3064-454a-a83f-d88bd78e6a74" target="_blank" rel="noopener">NSE 1</a>, <a href="https://www.credly.com/earner/earned/badge/539afbf9-ba85-4499-84f5-83f56f8d5177" target="_blank" rel="noopener">NSE 2</a><span class="soft">)</span></li>
+          <li><strong>CompTIA Security+</strong> <span class="soft" data-lang="es">en preparación, para el primer trimestre de 2027</span><span class="soft" data-lang="en" style="display:none">in progress, expected Q1 2027</span></li>
+          <li><strong>ISC² Candidate</strong></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-lang="es">Proyectos</h2>
+      <h2 data-lang="en" style="display:none">Projects</h2>
+      <div class="items projects">
+        <article>
+          <h3 data-lang="es">Cadena de custodia digital</h3>
+          <h3 data-lang="en" style="display:none">Digital chain of custody</h3>
+          <p data-lang="es">En desarrollo. Une alertas de SIEM, verificación criptográfica de integridad y llaves en la nube (KMS y S3 Object Lock) para que la evidencia no se pueda alterar sin que se note.</p>
+          <p data-lang="en" style="display:none">In progress. It combines SIEM alerts, cryptographic integrity checks and cloud keys (KMS and S3 Object Lock) so evidence can't be altered without it showing.</p>
+        </article>
+        <article>
+          <h3 data-lang="es">Servidores Linux endurecidos</h3>
+          <h3 data-lang="en" style="display:none">Hardened Linux servers</h3>
+          <p data-lang="es">Rocky Linux desde cero con SELinux, Firewalld y SSH por llaves, monitoreo con Wazuh y Zabbix con Grafana, y respaldos que se validan solos.</p>
+          <p data-lang="en" style="display:none">Rocky Linux from scratch with SELinux, Firewalld and key-based SSH, monitoring with Wazuh and Zabbix with Grafana, and backups that validate themselves.</p>
+        </article>
+        <article>
+          <h3 data-lang="es">Laboratorio de pentesting</h3>
+          <h3 data-lang="en" style="display:none">Pentesting lab</h3>
+          <p data-lang="es">Cuatro máquinas en una red segmentada con DMZ. Entré con Drupalgeddon2, escalé privilegios por SUID, pivoteé con un proxy SOCKS y crackeé hashes.</p>
+          <p data-lang="en" style="display:none">Four machines on a segmented network with a DMZ. I got in with Drupalgeddon2, escalated through SUID, pivoted with a SOCKS proxy and cracked hashes.</p>
+        </article>
+        <article>
+          <h3>Wazuh con Sysmon</h3>
+          <p data-lang="es">Detección de procesos y análisis de eventos en Windows, incluido el pleito con auditpol en sistemas que no están en inglés.</p>
+          <p data-lang="en" style="display:none">Process detection and event analysis on Windows, including the fight with auditpol on non-English systems.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-lang="es">Con qué trabajo</h2>
+      <h2 data-lang="en" style="display:none">What I work with</h2>
+      <div class="items">
+        <p data-lang="es"><strong>Seguridad y monitoreo:</strong> Wazuh, Zabbix, Grafana, Wireshark, Nmap y Metasploit.</p>
+        <p data-lang="en" style="display:none"><strong>Security and monitoring:</strong> Wazuh, Zabbix, Grafana, Wireshark, Nmap and Metasploit.</p>
+        <p data-lang="es"><strong>Sistemas y redes:</strong> Linux (Rocky y Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP y Extreme Networks.</p>
+        <p data-lang="en" style="display:none"><strong>Systems and networks:</strong> Linux (Rocky and Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP and Extreme Networks.</p>
+        <p data-lang="es"><strong>Código:</strong> Python, Bash, SQL, C y Git.</p>
+        <p data-lang="en" style="display:none"><strong>Code:</strong> Python, Bash, SQL, C and Git.</p>
+        <p data-lang="es"><strong>Idiomas:</strong> español nativo, inglés profesional y un neerlandés que va empezando.</p>
+        <p data-lang="en" style="display:none"><strong>Languages:</strong> native Spanish, professional English and some beginner Dutch.</p>
+      </div>
+    </section>
+
+    <footer class="end">
+      <p data-lang="es">Hecho a mano en Guadalajara. Si quieres platicar, escríbeme a <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a>.</p>
+      <p data-lang="en" style="display:none">Made by hand in Guadalajara. If you'd like to talk, write to <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a>.</p>
     </footer>
+
   </div>
 
-  <svg class="walker" viewBox="0 0 72 44" aria-hidden="true">
-    <g fill="currentColor">
-      <path d="M8 20 C 2 14, 4 4, 10 6 C 8 10, 10 16, 14 18 Z"/>
-      <rect x="12" y="16" width="38" height="16" rx="8"/>
-      <path d="M46 10 L 48 2 L 53 8 L 59 8 L 64 2 L 66 10 C 70 16, 68 26, 58 26 C 48 26, 44 16, 46 10 Z"/>
-      <g class="legs">
-        <rect x="15" y="28" width="5" height="12" rx="2"/>
-        <rect x="24" y="28" width="5" height="12" rx="2"/>
-        <rect x="36" y="28" width="5" height="12" rx="2"/>
-        <rect x="45" y="26" width="5" height="14" rx="2"/>
-      </g>
-    </g>
-    <circle cx="54" cy="15" r="1.4" fill="#0E1726"/>
-    <circle cx="61" cy="15" r="1.4" fill="#0E1726"/>
-  </svg>
-
+  <script src="assets/scene.js"></script>
   <script src="assets/script.js"></script>
 </body>
 </html>
