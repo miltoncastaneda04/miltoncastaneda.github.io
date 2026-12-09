@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Milton Castañeda, un paseo por Gouda</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1F1A2B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=Jersey+15&display=swap" rel="stylesheet">
+  <style>
+    /* Un paseo por Gouda.
+       La calle (canvas) cambia de la tarde a la noche; el CV vive en paneles ciruela
+       con esquinas escalonadas y sombra de bloque, legibles a cualquier hora.
+       Títulos, fechas y cifras en Jersey 15; texto en Figtree. */
+    :root {
+      --plum: rgba(31, 26, 43, 0.93);
+      --plum-solid: #1F1A2B;
+      --ink: #EEE8F5;
+      --soft: #C7BFD6;
+      --muted: #978EAB;
+      --lilac: #C9A8F0;
+      --amber: #F4C27A;
+      --rule: rgba(238, 232, 245, 0.1);
+      --pixel: 'Jersey 15', 'Courier New', monospace;
+      --cut: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: #DCD8E4;
+      color: var(--ink);
+      font-family: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      overflow-x: clip;
+    }
+
+    canvas.layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    #far { filter: blur(2.5px) saturate(0.85); }
+    #mid { filter: blur(0.6px); }
+    #glow { filter: blur(12px); mix-blend-mode: screen; image-rendering: auto; }
+
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    ::selection { background: var(--lilac); color: var(--plum-solid); }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: min(660px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 20vh 0 38vh;
+      pointer-events: none;
+    }
+
+    /* Panel: corte escalonado y sombra de bloque (sin desenfoque) */
+    .card {
+      pointer-events: auto;
+      filter: drop-shadow(0 6px 0 rgba(31, 26, 43, 0.28));
+      margin-bottom: 44vh;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .panel {
+      position: relative;
+      background: var(--plum);
+      clip-path: var(--cut);
+      padding: clamp(1.5rem, 4vw, 2.4rem);
+      box-shadow: inset 0 0 0 2px rgba(238, 232, 245, 0.06), inset 0 2px 0 0 rgba(238, 232, 245, 0.08);
+    }
+
+    h1, h2, h3, .px {
+      font-family: var(--pixel);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+
+    h1 { font-size: clamp(3.4rem, 10vw, 5.6rem); line-height: 0.9; color: var(--ink); }
+    h2 { font-size: 2.6rem; line-height: 1; }
+    h3 { font-size: 2rem; line-height: 1; }
+
+    p { margin: 0 0 0.9rem; }
+    p:last-child { margin-bottom: 0; }
+    a { color: var(--lilac); text-underline-offset: 3px; }
+    strong { color: var(--amber); font-weight: 600; }
+
+    /* Inicio */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+    .tags li {
+      font-family: var(--pixel);
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--soft);
+      padding: 5px 9px 4px;
+      background: rgba(238, 232, 245, 0.07);
+    }
+    .lead { font-size: 1.15rem; line-height: 1.55; color: var(--ink); }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+    .links a {
+      font-family: var(--pixel);
+      font-size: 1.25rem;
+      line-height: 1;
+      text-decoration: none;
+      color: var(--plum-solid);
+      background: var(--lilac);
+      padding: 8px 12px 6px;
+      clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+    }
+    .links a:hover { background: var(--amber); }
+    .hint { color: var(--muted); font-size: 0.95rem; margin-top: 1.2rem; }
+
+    /* Quién soy */
+    .about p { color: var(--soft); }
+    .about p:first-of-type { color: var(--ink); font-size: 1.1rem; }
+
+    /* Experiencia */
+    .chapter-title {
+      pointer-events: auto;
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 4px 0 rgba(31, 26, 43, 0.28));
+    }
+    .chapter-title .panel { padding: 0.7rem 1.2rem 0.5rem; }
+    .chapter-title p { color: var(--muted); font-size: 0.95rem; margin-top: 0.3rem; font-family: 'Figtree', sans-serif; }
+
+    .job { margin-bottom: 30vh; }
+    .job:last-child { margin-bottom: 0; }
+
+    .job .panel {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 0 1.25rem;
+    }
+
+    .icon { width: 56px; height: 56px; image-rendering: pixelated; shape-rendering: crispEdges; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.9rem;
+      font-family: var(--pixel);
+      font-size: 1.2rem;
+      line-height: 1;
+      color: var(--muted);
+      margin: 0.35rem 0 0.7rem;
+    }
+
+    .now-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--plum-solid);
+      background: var(--amber);
+      padding: 4px 8px 3px;
+    }
+    .now-badge i {
+      width: 6px; height: 6px; background: var(--plum-solid);
+      animation: blink 1.6s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+
+    .role { color: var(--ink); }
+    .focus { font-family: var(--pixel); font-size: 1.35rem; line-height: 1.1; color: var(--soft); margin: 0.2rem 0 0; }
+    .org { font-weight: 600; color: var(--lilac); margin: 0.5rem 0 1rem; }
+    .job .desc { color: var(--soft); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin: 0 0 1.2rem;
+    }
+    .stats div { background: rgba(238, 232, 245, 0.06); padding: 0.7rem 0.8rem 0.6rem; }
+    .stats b { display: block; font-family: var(--pixel); font-weight: 400; font-size: 2.6rem; line-height: 0.9; color: var(--amber); }
+    .stats span { display: block; font-size: 0.85rem; line-height: 1.3; color: var(--soft); margin-top: 0.35rem; }
+
+    .wins { list-style: none; margin: 0; padding: 0; }
+    .wins li { position: relative; padding-left: 1.3rem; margin-bottom: 0.65rem; color: var(--soft); }
+    .wins li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 6px;
+      height: 6px;
+      background: var(--lilac);
+      box-shadow: 2px 2px 0 rgba(201, 168, 240, 0.35);
+    }
+
+    /* Fin del tramo */
+    .end p { color: var(--soft); }
+
+    /* Menú lateral */
+    .side {
+      position: fixed;
+      z-index: 3;
+      left: clamp(14px, 2.4vw, 36px);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .side a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--pixel);
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 7px 12px 5px 9px;
+      color: var(--soft);
+      text-decoration: none;
+      background: var(--plum);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .side a:hover, .side a[aria-current="true"] { opacity: 1; color: var(--ink); }
+    .side .dot { width: 6px; height: 6px; background: var(--muted); flex: none; }
+    .side a[aria-current="true"] .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .side .soon { opacity: 0.35; pointer-events: none; }
+
+    /* Controles */
+    .controls {
+      position: fixed;
+      z-index: 3;
+      right: clamp(12px, 2.4vw, 32px);
+      bottom: clamp(12px, 2.4vw, 28px);
+      display: grid;
+      gap: 4px;
+    }
+    .controls button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: var(--plum);
+      color: var(--soft);
+      opacity: 0.75;
+      cursor: pointer;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .controls button:hover, .controls button:focus-visible { opacity: 1; color: var(--amber); }
+    .controls svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
+    #daynight { margin-bottom: 8px; }
+    #daynight[data-mode="auto"] .m-night, #daynight[data-mode="auto"] .m-day,
+    #daynight[data-mode="night"] .m-auto, #daynight[data-mode="night"] .m-day,
+    #daynight[data-mode="day"] .m-auto, #daynight[data-mode="day"] .m-night { display: none; }
+
+    @media (max-width: 1040px) { .side { display: none; } }
+    @media (max-width: 560px) {
+      .job .panel { grid-template-columns: 1fr; }
+      .icon { width: 44px; height: 44px; margin-bottom: 0.6rem; }
+      .stats b { font-size: 2.1rem; }
+      h3 { font-size: 1.75rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas class="layer" id="far" aria-hidden="true"></canvas>
+  <canvas class="layer" id="mid" aria-hidden="true"></canvas>
+  <canvas class="layer" id="near" aria-hidden="true"></canvas>
+  <canvas class="layer" id="dark" aria-hidden="true"></canvas>
+  <canvas class="layer" id="glow" aria-hidden="true"></canvas>
+
+  <nav class="side" aria-label="Secciones">
+    <ol>
+      <li><a href="#inicio"><span class="dot"></span>Inicio</a></li>
+      <li><a href="#quien-soy"><span class="dot"></span>Quién soy</a></li>
+      <li><a href="#experiencia"><span class="dot"></span>Experiencia</a></li>
+      <li><a class="soon" tabindex="-1"><span class="dot"></span>Estudios</a></li>
+      <li><a class="soon" tabindex="-1"><span class="dot"></span>Certificaciones</a></li>
+      <li><a class="soon" tabindex="-1"><span class="dot"></span>Proyectos</a></li>
+      <li><a class="soon" tabindex="-1"><span class="dot"></span>Contacto</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="card stop" id="inicio">
+      <div class="panel">
+        <h1>Milton<br>Castañeda</h1>
+        <ul class="tags">
+          <li>Soporte de aplicaciones</li>
+          <li>Logs e incidentes</li>
+          <li>Ciberseguridad</li>
+        </ul>
+        <p class="lead">Leo logs, sigo incidentes hasta su causa y los explico para que alguien pueda decidir. Trabajo en Stefanini Group y estudio Ingeniería en Ciberseguridad en el ITESO.</p>
+        <div class="links">
+          <a href="mailto:info@miltoncastaneda.com">Correo</a>
+          <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <p class="hint">Baja despacio. La calle se va haciendo de noche contigo.</p>
+      </div>
+    </section>
+
+    <section class="card stop about" id="quien-soy">
+      <div class="panel">
+        <h2>Quién soy</h2>
+        <p style="margin-top:1rem">Trabajo donde las cosas fallan: logs, incidentes y redes que hay que entender rápido y documentar bien.</p>
+        <p>Vengo del soporte de red en una institución financiera, automatizo con Python y Bash, y me muevo en Linux y Windows. Vivo en Guadalajara con Nala, Chapo y un hámster que tiene su propio frasco de chocolate. Estoy aprendiendo neerlandés, por eso esta calle se parece a Gouda.</p>
+      </div>
+    </section>
+
+    <section class="stop" id="experiencia" style="margin-bottom:44vh">
+      <div class="chapter-title">
+        <div class="panel">
+          <h2>Experiencia</h2>
+          <p>Tres paradas, cada una con su farol.</p>
+        </div>
+      </div>
+
+      <article class="card job now" data-lamp>
+        <div class="panel">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1" y="2" width="14" height="10" fill="#3B3350"/>
+            <rect x="2" y="3" width="12" height="8" fill="#141019"/>
+            <rect x="3" y="4" width="5" height="1" fill="#8FD6A5"/>
+            <rect x="9" y="4" width="3" height="1" fill="#4A4160"/>
+            <rect x="3" y="6" width="3" height="1" fill="#4A4160"/>
+            <rect x="7" y="6" width="5" height="1" fill="#F4C27A"/>
+            <rect x="3" y="8" width="6" height="1" fill="#E0727F"/>
+            <rect x="10" y="8" width="2" height="1" fill="#4A4160"/>
+            <rect x="3" y="9" width="1" height="1" fill="#EEE8F5"/>
+            <rect x="6" y="12" width="4" height="2" fill="#3B3350"/>
+            <rect x="4" y="14" width="8" height="1" fill="#3B3350"/>
+          </svg>
+          <div>
+            <h3 class="role">Application Support Engineer</h3>
+            <p class="focus">Log &amp; Incident Analysis</p>
+            <div class="meta"><span class="now-badge"><i></i>Ahora</span><span>Desde noviembre de 2026</span><span>Remoto</span></div>
+            <p class="org">Stefanini Group</p>
+            <p class="desc">Soporte de aplicaciones con enfoque en <strong>análisis de logs e incidentes</strong>: encontrar qué pasó, por qué pasó y cómo evitar que se repita.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card job" data-lamp>
+        <div class="panel">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="3" y="1" width="10" height="14" fill="#5A6A86"/>
+            <rect x="4" y="2" width="8" height="5" fill="#141019"/>
+            <rect x="5" y="3" width="4" height="1" fill="#8FD6A5"/>
+            <rect x="5" y="5" width="6" height="1" fill="#4A4160"/>
+            <rect x="4" y="8" width="5" height="1" fill="#141019"/>
+            <rect x="10" y="8" width="2" height="1" fill="#F4C27A"/>
+            <rect x="4" y="10" width="1" height="1" fill="#DCD8E4"/><rect x="6" y="10" width="1" height="1" fill="#DCD8E4"/><rect x="8" y="10" width="1" height="1" fill="#DCD8E4"/>
+            <rect x="4" y="12" width="1" height="1" fill="#DCD8E4"/><rect x="6" y="12" width="1" height="1" fill="#DCD8E4"/><rect x="8" y="12" width="1" height="1" fill="#DCD8E4"/>
+            <rect x="10" y="10" width="2" height="3" fill="#3B3350"/>
+            <rect x="2" y="15" width="12" height="1" fill="#3B3350"/>
+          </svg>
+          <div>
+            <h3 class="role">Network Support Intern</h3>
+            <p class="focus">Soporte de red y seguridad perimetral</p>
+            <div class="meta"><span>Nov 2025 a oct 2026</span><span>Guadalajara</span></div>
+            <p class="org">BANSI S.A.</p>
+            <div class="stats">
+              <div><b>200+</b><span>equipos de red</span></div>
+              <div><b>6</b><span>sedes monitoreadas</span></div>
+              <div><b>100+</b><span>extensiones VoIP migradas</span></div>
+            </div>
+            <ul class="wins">
+              <li>Una caída de red en cajeros automáticos, sin documentación y con prisa: <strong>encontré la causa, la corregí y validé todo</strong> de punta a punta.</li>
+              <li>Migré más de 100 extensiones VoIP <strong>sin cortar el servicio</strong>, además de configurar switches y telefonía IP.</li>
+              <li>Escribí scripts en Python y Bash para revisar logs, sacar respaldos e inventariar equipos, y así <strong>bajar el diagnóstico manual</strong>.</li>
+              <li>Administré los puntos de acceso Extreme Networks, hice reportes de ISP y apoyé en el centro de datos.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card job" data-lamp>
+        <div class="panel">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="4" y="2" width="8" height="1" fill="#6E5180"/>
+            <rect x="3" y="3" width="1" height="5" fill="#6E5180"/>
+            <rect x="12" y="3" width="1" height="5" fill="#6E5180"/>
+            <rect x="1" y="7" width="3" height="5" fill="#3B3350"/>
+            <rect x="12" y="7" width="3" height="5" fill="#3B3350"/>
+            <rect x="2" y="8" width="1" height="3" fill="#C9A8F0"/>
+            <rect x="13" y="8" width="1" height="3" fill="#C9A8F0"/>
+            <rect x="3" y="12" width="1" height="2" fill="#6E5180"/>
+            <rect x="4" y="13" width="3" height="1" fill="#6E5180"/>
+            <rect x="7" y="12" width="2" height="2" fill="#F4C27A"/>
+          </svg>
+          <div>
+            <h3 class="role">Bilingual Customer Support</h3>
+            <p class="focus">Retención y ventas</p>
+            <div class="meta"><span>May a sep 2022</span><span>Guadalajara</span></div>
+            <p class="org">TP (Teleperformance)</p>
+            <p class="desc">Atención telefónica en inglés a clientes de Estados Unidos: <strong>resolver a la primera</strong>, retener a quien se quería ir y vender lo que de verdad le servía. Ahí aprendí a explicar lo técnico con calma.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card stop end" id="fin">
+      <div class="panel">
+        <h2>Aquí termina el primer tramo</h2>
+        <p style="margin-top:1rem">Este es un prototipo. Más adelante la calle sigue con el puente de Estudios, los letreros de Certificaciones, las ventanas de Proyectos y el ayuntamiento iluminado al final.</p>
+        <p class="hint">Si dejas al gato en paz, se sienta junto a un farol. Los faroles se encienden y apagan con un clic.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls">
+    <button id="daynight" data-mode="auto" aria-label="Hora del día: automática según el scroll" title="Hora: automática">
+      <svg class="m-auto" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1h1v1h1v5H7v1H6v1H3V8H2V7H1V2h1V1h1zm0 2v5h1V2z"/></svg>
+      <svg class="m-night" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H4v1H3v5h1v1h2v1H3V8H2V7H1V2h1V1h1z"/></svg>
+      <svg class="m-day" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v2H4zM0 4h2v1H0zm7 0h2v1H7zM4 7h1v2H4zM3 2h3v1h1v3H6v1H3V6H2V3h1z"/></svg>
+    </button>
+    <button id="up" aria-label="Parada anterior">
+      <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 1h1v1h1v1h1v1h1v1H6v3H3V5H1V4h1V3h1V2h1z"/></svg>
+    </button>
+    <button id="down" aria-label="Siguiente parada">
+      <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 1h3v3h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>
+    </button>
+  </div>
+
+  <script src="street.js"></script>
+</body>
+</html>
