@@ -121,8 +121,79 @@ window.MC = window.MC || { themes: {} };
     '.k............k.'
   ], { w: '#A9805A', W: '#7C5A3D', k: '#2B2734' });
 
+  /* ---------- letras pixel de 3x5 para letreros ---------- */
+
+  const FONT = {
+    A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], C: ['.##', '#..', '#..', '#..', '.##'],
+    D: ['##.', '#.#', '#.#', '#.#', '##.'], E: ['###', '#..', '##.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'],
+    G: ['.##', '#..', '#.#', '#.#', '.##'], H: ['#.#', '#.#', '###', '#.#', '#.#'], I: ['###', '.#.', '.#.', '.#.', '###'],
+    J: ['###', '..#', '..#', '#.#', '.#.'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], L: ['#..', '#..', '#..', '#..', '###'],
+    M: ['#...#', '##.##', '#.#.#', '#...#', '#...#'], N: ['#..#', '##.#', '#.##', '#..#', '#..#'], O: ['.#.', '#.#', '#.#', '#.#', '.#.'],
+    P: ['##.', '#.#', '##.', '#..', '#..'], Q: ['.#.', '#.#', '#.#', '##.', '.##'], R: ['##.', '#.#', '##.', '#.#', '#.#'],
+    S: ['.##', '#..', '.#.', '..#', '##.'], T: ['###', '.#.', '.#.', '.#.', '.#.'], U: ['#.#', '#.#', '#.#', '#.#', '###'],
+    V: ['#.#', '#.#', '#.#', '#.#', '.#.'], W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
+    Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'],
+    0: ['###', '#.#', '#.#', '#.#', '###'], 1: ['.#.', '##.', '.#.', '.#.', '###'], 2: ['##.', '..#', '.#.', '#..', '###'],
+    3: ['##.', '..#', '.#.', '..#', '##.'], 4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '##.', '..#', '##.'],
+    6: ['.##', '#..', '###', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'], 8: ['###', '#.#', '###', '#.#', '###'],
+    9: ['###', '#.#', '###', '..#', '##.'], ' ': ['..', '..', '..', '..', '..'], '.': ['.', '.', '.', '.', '#'],
+    ':': ['.', '#', '.', '#', '.'], '-': ['...', '...', '###', '...', '...'], '!': ['#', '#', '#', '.', '#'],
+    '?': ['##.', '..#', '.#.', '...', '.#.'], "'": ['#', '#', '.', '.', '.'], '$': ['.##', '##.', '.#.', '.##', '##.']
+  };
+  const glyph = (ch) => FONT[ch.toUpperCase()] || FONT[' '];
+  const textWidth = (str, s = 1) => [...str].reduce((w, ch) => w + (glyph(ch)[0].length + 1) * s, -s);
+  // dot(g, x, y, s) permite dibujar cada punto a mano (por ejemplo, como piedra incrustada)
+  function text(g, str, x, y, color, s = 1, dot) {
+    let cx = x;
+    for (const ch of str) {
+      const gl = glyph(ch);
+      if (color) g.fillStyle = color;
+      gl.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] === '#') (dot ? dot(g, cx + k * s, y + r * s, s) : g.fillRect(cx + k * s, y + r * s, s, s)); });
+      cx += (gl[0].length + 1) * s;
+    }
+    return cx - x - s;
+  }
+
+  // círculo y elipse rellenos, pixel por pixel
+  function disc(g, cx, cy, rx, ry = rx) {
+    for (let y = -ry; y <= ry; y++) {
+      const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry))));
+      g.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2 + 1, 1);
+    }
+  }
+
+  /* ---------- Milton y Nala para caminar (vista desde arriba, 4 direcciones) ---------- */
+
+  // Ropa de calle discreta: sudadera gris verdosa, jeans oscuros, tenis claros. Pelo chino oscuro.
+  const miltonPal = { h: '#2A1E1A', H: '#4A362C', s: '#D9A68A', S: '#BE8B70', e: '#2B2734', m: '#A8705E', o: '#E9E3D2', c: '#5E6B66', C: '#4C5753', d: '#3A3F55', D: '#2E3247', k: '#E4E1EA', K: '#B8B4C2', z: '#7A8681' };
+  const M_HEAD_D = ['..hHhHh..', '.hhHhhhHh', 'hHhhHhhhh', 'hhHssssHh', 'shsessesh', '.sssSssso', '..ssmss..', '...sSs...'];
+  const M_HEAD_U = ['..hHhHh..', '.hhHhhhHh', 'hHhhHhhhh', 'hhHhhhHhh', 'shhhHhhhs', 'ohhhhhhh.', '..hhhhh..', '...sSs...'];
+  const M_HEAD_R = ['..hHhHh..', '.hhHhhhH.', 'hHhhHhhh.', 'hhhHsssh.', 'hhSssses.', '.hsssssss', '..sssms..', '...sSs...'];
+  const M_BODY_D = ['.zcczccz.', 'ccCcCcCcc', 'cCcczccCc', 'cCcczccCc', 'sCcCcCcCs', '.ddddddd.'];
+  const M_BODY_U = ['.zcccccz.', 'ccCcCcCcc', 'cCcCcCcCc', 'cCcCcCcCc', 'sCcCcCcCs', '.ddddddd.'];
+  const M_BODY_R = ['..zccc...', '.cCcCcc..', '.cCcsCc..', '.cCcsCc..', '.cCcCcc..', '..dddd...'];
+  const LEGS_FB = [['.ddd.ddd.', '.dDd.dDd.', '.kkK.kkK.'], ['.ddd.ddd.', '.dDd.kkK.', '.kkK.....'], ['.ddd.ddd.', '.kkK.dDd.', '.....kkK.']];
+  const LEGS_R = [['..dddd...', '..dD.dD..', '..kk.kk..'], ['..dddd...', '.dD...dD.', '.kk...kk.'], ['..dddd...', '...dDd...', '...kkk...']];
+  const build = (head, body, legs) => sprite([...head, ...body, ...legs], miltonPal);
+  const MILTON = {
+    down: LEGS_FB.map((l) => build(M_HEAD_D, M_BODY_D, l)),
+    up: LEGS_FB.map((l) => build(M_HEAD_U, M_BODY_U, l)),
+    right: LEGS_R.map((l) => build(M_HEAD_R, M_BODY_R, l))
+  };
+  MILTON.left = MILTON.right.map(flip);
+
+  const nalaTop = { w: '#F6F3EE', c: '#E3D5BC', e: '#2B2734', n: '#3A2F2A', t: '#F1C9C2' };
+  const N_D = [['w......w', 'cw.ww.wc', '.wwwwww.', '.wewwew.', '.wwnnww.', '..wwww..', '.wwwwww.', '.wcwwcw.', '.w.ww.w.', '.c....c.'], ['w......w', 'cw.ww.wc', '.wwwwww.', '.wewwew.', '.wwnnww.', '..wwww..', '.wwwwww.', '.wcwwcw.', '.w.ww.w.', '..c..c..']];
+  const N_U = [['w......w', 'cw.ww.wc', '.wwwwww.', '.wwwwww.', '.wwcwww.', '.wwwwww.', '.wwwwww.', '.wcwwcw.', '.w.ww.w.', '...ww...'], ['w......w', 'cw.ww.wc', '.wwwwww.', '.wwwwww.', '.wwwcww.', '.wwwwww.', '.wwwwww.', '.wcwwcw.', '.w.ww.w.', '..ww....']];
+  const N_R = [['.....ww...', '....wwww.c', 'w..wwwewwc', '.wwwwwwwwn', '.wwcwwwww.', '.wwwwwww..', '.w.w..w.w.', '.c.c..c.c.'], ['.....ww...', '....wwww.c', '.w.wwwewwc', '.wwwwwwwwn', '.wwcwwwww.', '.wwwwwww..', '..w.ww.w..', '..c.cc.c..']];
+  const NALA4 = {
+    down: N_D.map((r) => sprite(r, nalaTop)), up: N_U.map((r) => sprite(r, nalaTop)),
+    right: N_R.map((r) => sprite(r, nalaTop))
+  };
+  NALA4.left = NALA4.right.map(flip);
+
   Object.assign(window.MC, {
-    OUTLINE, hash, canvas, sprite, mirror, flip, line, shadow,
-    cat, person, peoplePal, PERSON, NALA, CHAPO, HAMSTER, JAR, BENCH
+    OUTLINE, hash, canvas, sprite, mirror, flip, line, shadow, text, textWidth, disc,
+    cat, person, peoplePal, PERSON, NALA, CHAPO, HAMSTER, JAR, BENCH, MILTON, NALA4
   });
 }

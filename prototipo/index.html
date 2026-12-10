@@ -61,7 +61,7 @@
       z-index: 2;
       width: min(660px, calc(100vw - 32px));
       margin: 0 auto;
-      padding: 20vh 0 38vh;
+      padding: 20vh 0 24vh;
       pointer-events: none;
     }
 
@@ -257,13 +257,142 @@
     .controls button:hover, .controls button:focus-visible { opacity: 1; color: var(--amber); }
     .controls svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
     #daynight { margin-bottom: 8px; }
-    #city[data-city="gouda"] .c-jalisco, #city[data-city="jalisco"] .c-gouda { display: none; }
+    #sound[aria-pressed="true"] .s-off, #sound[aria-pressed="false"] .s-on { display: none; }
+    #sound[aria-pressed="true"] { color: var(--amber); opacity: 1; }
+    #city[data-current="gouda"] .c-jalisco, #city[data-current="jalisco"] .c-gouda { display: none; }
+
+    /* Mapa pixel: solo indica la ciudad */
+    .map {
+      position: fixed;
+      z-index: 3;
+      bottom: clamp(12px, 2.4vw, 28px);
+      left: clamp(12px, 2.4vw, 32px);
+      margin: 0;
+      padding: 8px 8px 5px;
+      background: var(--plum);
+      clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+      opacity: 0.86;
+      pointer-events: none;
+    }
+    .map canvas { display: block; width: 160px; height: 80px; image-rendering: pixelated; }
+    .map figcaption { font-family: var(--pixel); font-size: 1.05rem; line-height: 1; color: var(--soft); margin-top: 5px; }
+    @media (max-width: 700px) {
+      .map { padding: 6px 6px 4px; bottom: auto; left: auto; top: 10px; right: 10px; opacity: 0.8; }
+      .map canvas { width: 96px; height: 48px; }
+      .map figcaption { font-size: 0.9rem; }
+    }
     [hidden] { display: none !important; }
     #daynight[data-mode="auto"] .m-night, #daynight[data-mode="auto"] .m-day,
     #daynight[data-mode="night"] .m-auto, #daynight[data-mode="night"] .m-day,
     #daynight[data-mode="day"] .m-auto, #daynight[data-mode="day"] .m-night { display: none; }
 
+    /* La plaza caminable */
+    .plaza {
+      position: relative;
+      z-index: 2;
+      height: max(540px, 100vh);
+      height: max(540px, 100dvh);
+      background: #2B2734;
+      overflow: hidden;
+    }
+    #plaza-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #plaza-canvas:focus { outline: none; }
+    #plaza-canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+    .pz-hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .pz-panel {
+      background: var(--plum);
+      clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+      padding: 8px 12px 7px;
+    }
+    .pz-title { font-family: var(--pixel); font-size: 1.7rem; line-height: 1; margin: 0; color: var(--ink); }
+    .pz-info { margin: 3px 0 0; font-size: 0.9rem; line-height: 1.3; color: var(--soft); }
+    .pz-right { text-align: right; }
+    .pz-found { font-family: var(--pixel); font-size: 1.25rem; line-height: 1; color: var(--amber); margin: 0; }
+    .pz-bag { font-size: 0.85rem; line-height: 1.35; color: var(--soft); margin: 4px 0 0; max-width: 240px; }
+    .pz-start {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      display: grid;
+      gap: 4px;
+      justify-items: center;
+      border: 0;
+      padding: 12px 18px 10px;
+      background: var(--plum);
+      color: var(--ink);
+      cursor: pointer;
+      clip-path: var(--cut);
+      font: inherit;
+      max-width: calc(100% - 32px);
+    }
+    .pz-start b { font-family: var(--pixel); font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--amber); }
+    .pz-start span { font-size: 0.9rem; color: var(--soft); }
+    .pz-start:hover b { color: var(--ink); }
+    .pz-card {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.9s;
+      pointer-events: none;
+    }
+    .pz-card.show { opacity: 1; }
+    .pz-card p { margin: 0; }
+    .pz-card-title { font-family: var(--pixel); font-size: clamp(3.2rem, 10vw, 6.4rem); line-height: 0.9; color: #FFF7E8; text-shadow: 0 5px 0 rgba(31, 26, 43, 0.55); }
+    .pz-card-place { font-family: var(--pixel); font-size: clamp(1.3rem, 3vw, 1.9rem); color: #FFF7E8; text-shadow: 0 3px 0 rgba(31, 26, 43, 0.55); margin-top: 6px !important; }
+    .pz-dialog {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(640px, calc(100% - 28px));
+      background: rgba(31, 26, 43, 0.96);
+      clip-path: var(--cut);
+      padding: 14px 18px 14px;
+      cursor: pointer;
+    }
+    .pz-dialog p { margin: 0; }
+    .pz-who { font-family: var(--pixel); font-size: 1.35rem; line-height: 1; color: var(--lilac); margin-bottom: 6px !important; }
+    .pz-text { font-size: 1.05rem; line-height: 1.5; color: var(--ink); min-height: 1.5em; }
+    .pz-tr { font-size: 0.93rem; line-height: 1.45; color: var(--muted); margin-top: 6px !important; }
+    .pz-next { position: absolute; right: 14px; bottom: 8px; font-family: var(--pixel); font-size: 1.1rem; color: var(--amber); animation: blink 1.2s steps(1) infinite; }
+    .plaza-intro { color: var(--soft); }
+    .contact-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 4px; }
+    .contact-list li { color: var(--soft); }
+    .contact-list b { font-family: var(--pixel); font-weight: 400; font-size: 1.2rem; color: var(--muted); display: inline-block; min-width: 5.5rem; }
+
+    .side, .map, #up, #down { transition: opacity 0.4s; }
+    .in-plaza .side, .in-plaza .map, .in-plaza #up, .in-plaza #down { opacity: 0; pointer-events: none; }
+
     @media (max-width: 1040px) { .side { display: none; } }
+    @media (max-width: 640px) {
+      .pz-title { font-size: 1.25rem; white-space: nowrap; }
+      .pz-found { font-size: 1rem; white-space: nowrap; }
+      .pz-info, .pz-bag { font-size: 0.78rem; }
+      .pz-panel { padding: 6px 8px 5px; }
+      .pz-hud { top: 10px; left: 10px; right: 10px; }
+      .pz-start b { font-size: 1.3rem; }
+    }
     @media (max-width: 560px) {
       .job .panel { grid-template-columns: 1fr; }
       .icon { width: 44px; height: 44px; margin-bottom: 0.6rem; }
@@ -417,17 +546,50 @@
 
     <section class="card stop end" id="fin">
       <div class="panel">
-        <h2>Aquí termina el primer tramo</h2>
-        <p style="margin-top:1rem">Este es un prototipo. Más adelante la calle sigue con Estudios, Certificaciones y Proyectos, y termina <span data-city="gouda">en el ayuntamiento iluminado</span><span data-city="jalisco" hidden>en la Minerva</span>.</p>
-        <p class="hint">Si dejas al gato en paz, se sienta junto a un farol. Los faroles se encienden y apagan con un clic, y el botón de arriba cambia de ciudad.</p>
+        <h2>Al final de la calle, la plaza</h2>
+        <p style="margin-top:1rem">Abajo está <span data-city="gouda">el Markt de Gouda, con su ayuntamiento</span><span data-city="jalisco" hidden>la glorieta de la Minerva, en Guadalajara</span>. Se camina: hay vecinos que platican, puestos y algunos secretos. La hora y el clima son los de allá, ahorita.</p>
+        <p>Si prefieres ir directo al grano:</p>
+        <ul class="contact-list">
+          <li><b>Correo</b> <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a></li>
+          <li><b>LinkedIn</b> <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">linkedin.com/in/4d494c4c45</a></li>
+          <li><b>GitHub</b> <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">github.com/miltoncastaneda04</a></li>
+        </ul>
       </div>
     </section>
   </main>
+
+  <section class="plaza" id="plaza" aria-label="La plaza, para caminar">
+    <canvas id="plaza-canvas" tabindex="0" aria-label="Plaza en pixel. Flechas o WASD para caminar, Shift para correr, E para hablar con quien tengas cerca. Escape para salir."></canvas>
+    <div class="pz-hud">
+      <div class="pz-panel"><p class="pz-title"></p><p class="pz-info"></p></div>
+      <div class="pz-panel pz-right"><p class="pz-found"></p><p class="pz-bag" hidden></p></div>
+    </div>
+    <div class="pz-card" aria-hidden="true"><p class="pz-card-title"></p><p class="pz-card-place"></p></div>
+    <button class="pz-start" type="button">
+      <b>Caminar por la plaza</b>
+      <span>Flechas o WASD para caminar, E para hablar. En el celular, toca a dónde quieres ir.</span>
+    </button>
+    <div class="pz-dialog" role="dialog" aria-live="polite" hidden>
+      <p class="pz-who"></p>
+      <p class="pz-text"></p>
+      <p class="pz-tr"></p>
+      <span class="pz-next" aria-hidden="true">E</span>
+    </div>
+  </section>
+
+  <figure class="map" aria-label="Mapa: dónde está la calle hoy">
+    <canvas id="mapa" width="80" height="40" aria-hidden="true"></canvas>
+    <figcaption><span data-city="gouda">Gouda, Países Bajos</span><span data-city="jalisco" hidden>Guadalajara, Jalisco</span></figcaption>
+  </figure>
 
   <div class="controls">
     <button id="city" aria-label="Cambiar de ciudad" title="Cambiar de ciudad">
       <svg class="c-gouda" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v6H1V3h1V2h1V1h1zM3 5v4h3V5z"/></svg>
       <svg class="c-jalisco" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v5H4zM1 2h1v2h1v1H2V4H1zm6 0h1v2H7v1H6V4h1zM0 5h1v1h1v1h5V6h1V5h1v2H8v1H1V7H0zM2 8h5v1H2z"/></svg>
+    </button>
+    <button id="sound" aria-pressed="false" aria-label="Sonido apagado" title="Prender sonido">
+      <svg class="s-on" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h1V2h1V1h1v7H5V7H4V6H1V3zm4 0h1v3H7zM8 1h1v1H8zm0 6h1v1H8z"/></svg>
+      <svg class="s-off" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h1V2h1V1h1v7H5V7H4V6H1V3zm4 0h1v1h1v1H7v1h1v1H7V6H6V5h1V4H6V3z"/></svg>
     </button>
     <button id="daynight" data-mode="auto" aria-label="Hora del día: automática según el scroll" title="Hora: automática">
       <svg class="m-auto" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1h1v1h1v5H7v1H6v1H3V8H2V7H1V2h1V1h1zm0 2v5h1V2z"/></svg>
@@ -444,7 +606,13 @@
 
   <script src="kit.js"></script>
   <script src="gouda.js"></script>
+  <script src="escenas-jalisco.js"></script>
   <script src="jalisco.js"></script>
   <script src="calle.js"></script>
+  <script src="plaza-kit.js"></script>
+  <script src="plaza-jalisco.js"></script>
+  <script src="plaza-gouda.js"></script>
+  <script src="sonido.js"></script>
+  <script src="plaza.js"></script>
 </body>
 </html>
