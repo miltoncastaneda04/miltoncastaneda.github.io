@@ -120,6 +120,9 @@
     const nowLamp = S.lamps.find((l) => l.now);
     chapo = nowLamp ? { x: nowLamp.side === 'R' ? S.pathX1 + 2 : S.zone.L + 1, y: nowLamp.y + 18 } : null;
     bench = S.anchors.who !== null ? { x: S.zone.L + 2, y: S.anchors.who + 100 } : null;
+    // el nombre va en el hueco entre la última parada y el cierre, donde se ve la calle
+    const lastJob = [...document.querySelectorAll('.job')].pop(), fin = document.getElementById('fin');
+    inlayY = lastJob && fin ? Math.floor((lastJob.getBoundingClientRect().bottom + scrollY + absTop(fin)) / 2 / PX) : null;
     if (bench && props.some((p) => p.x < S.pathX0 && Math.abs(p.y - bench.y) < 24)) bench.y += 40;
   }
 
@@ -182,6 +185,7 @@
     }
     g.fillStyle = 'rgba(70, 40, 40, 0.22)';
     g.fillRect(pathX0, 0, 1, H); g.fillRect(pathX1 - 1, 0, 1, H);
+    drawInlay(g);
     g.fillStyle = T.moss;
     for (let row = Math.floor(S.sy / 7); row < Math.floor(S.sy / 7) + H / 7 + 1; row++) {
       if (hash(row, 77) > 0.82) g.fillRect(pathX0 - 4, row * 7 - ry, 1, 2);
@@ -193,8 +197,9 @@
     for (const p of planters) if (S.visible(p.y)) add(p.y, () => { shadow(g, p.x, S.scr(p.y) - 1, T.planter.w); g.drawImage(T.planter.c, p.x, S.scr(p.y) - T.planter.h); });
     if (bench && zone.L > 0 && S.visible(bench.y)) add(bench.y, () => { shadow(g, bench.x, S.scr(bench.y) - 1, BENCH.w); g.drawImage(BENCH.c, bench.x, S.scr(bench.y) - BENCH.h); });
     for (const p of props) {
-      if (!S.visible(p.y, 40)) continue;
+      if (!S.visible(p.y, p.h || 40)) continue;
       add(p.y - 0.5, () => {
+        if (p.draw) { p.draw(g, p.x, S.scr(p.y), S); return; }
         const y = S.scr(p.y) - p.s.h;
         shadow(g, p.x + 1, S.scr(p.y) - 1, p.s.w - 2);
         g.drawImage(p.s.c, p.x, y);
@@ -228,6 +233,7 @@
       });
     }
     if (npc && S.visible(npc.y, 30)) add(npc.y, () => drawNpc(g));
+    if (T.things) T.things(g, S, add);
     if (kitty.state !== 'hidden' && S.visible(kitty.y, 20)) add(kitty.y, () => drawCat(g));
     things.sort((a, b) => a.y - b.y).forEach((o) => o.d());
 
@@ -238,6 +244,21 @@
       g.drawImage(JAR.c, x + 4, y + 5);
     }
     if (T.near) T.near(g, S);
+  }
+
+  // el nombre de la ciudad incrustado en el empedrado, con piedras de otro tono
+  let inlayY = null;
+  function drawInlay(g) {
+    if (inlayY === null || !S.visible(inlayY, 30)) return;
+    const word = T.inlay.word, s = 3;
+    const w = MC.textWidth(word, s);
+    if (w > S.pathX1 - S.pathX0 - 8) return;
+    const x0 = Math.round((S.pathX0 + S.pathX1 - w) / 2), y0 = S.scr(inlayY) - 7;
+    MC.text(g, word, x0, y0, null, s, (gg, x, y) => {
+      gg.fillStyle = T.inlay.stone; gg.fillRect(x, y, 3, 3);
+      gg.fillStyle = T.inlay.lit; gg.fillRect(x, y, 2, 1);
+      gg.fillStyle = T.inlay.shade; gg.fillRect(x, y + 2, 3, 1);
+    });
   }
 
   function drawCat(g) {
@@ -404,6 +425,13 @@
     updateCat();
     updateNpc();
     if (T.update) T.update(S);
+    if (S.t % 3 === 0) drawMap();
+    // los mariachis se oyen más fuerte mientras pasas junto a ellos
+    if (S.t % 6 === 0 && MC.sound && MC.sound.on && !(MC.plaza && MC.plaza.visible)) {
+      const m = T.id === 'jalisco' && MC.jal ? props.find((p) => p.draw === MC.jal.mariachis) : null;
+      if (m) MC.sound.music('mariachi', Math.max(0, 1 - Math.abs(S.scr(m.y) - S.H / 2) / (S.H * 0.8)));
+      else MC.sound.music(null);
+    }
     T.far(layers.far.x, S);
     drawMid(layers.mid.x);
     drawNear(layers.near.x);
@@ -418,6 +446,52 @@
     requestAnimationFrame(loop);
   }
 
+  /* ---------- mapa pixel: solo indica dónde estás ---------- */
+
+  // Américas y Europa, de 130°O a 30°E y de 70°N a 10°N; cada celda son 4° por 3°
+  const LAND = [
+    [[0, 2], [4, 8], [10, 12], [14, 15], [19, 26], [36, 39]], [[0, 16], [19, 25], [27, 28], [35, 39]],
+    [[0, 8], [13, 17], [20, 22], [34, 36], [38, 39]], [[0, 8], [12, 17], [21, 21], [31, 31], [34, 36], [38, 39]],
+    [[0, 11], [13, 17], [31, 32], [34, 36], [38, 39]], [[0, 16], [18, 18], [30, 32], [34, 39]],
+    [[1, 15], [17, 17], [32, 39]], [[1, 16], [32, 39]], [[2, 15], [32, 35], [37, 39]],
+    [[2, 14], [30, 33], [35, 36], [38, 39]], [[2, 13], [30, 32], [36, 36], [38, 39]], [[3, 13], [31, 35], [39, 39]],
+    [[3, 12], [30, 39]], [[4, 4], [6, 9], [12, 12], [29, 39]], [[4, 4], [6, 8], [12, 12], [29, 39]],
+    [[5, 8], [11, 13], [29, 39]], [[6, 8], [10, 10], [14, 15], [28, 39]], [[7, 10], [13, 13], [28, 39]],
+    [[9, 11], [28, 39]], [[11, 11], [14, 16], [29, 39]]
+  ];
+  const PINS = { jalisco: { x: 13, y: 32 }, gouda: { x: 69, y: 11 } };
+  const mapCanvas = document.getElementById('mapa');
+  const mapG = mapCanvas ? mapCanvas.getContext('2d') : null;
+  function drawMap() {
+    if (!mapG) return;
+    const g = mapG;
+    g.clearRect(0, 0, 80, 40);
+    LAND.forEach((runs, r) => runs.forEach(([a, b]) => {
+      g.fillStyle = '#6A5D85'; g.fillRect(a * 2, r * 2, (b - a + 1) * 2, 2);
+    }));
+    LAND.forEach((runs, r) => runs.forEach(([a, b]) => {
+      g.fillStyle = '#7F72A0'; g.fillRect(a * 2, r * 2, (b - a + 1) * 2, 1);
+    }));
+    // ruta punteada entre las dos ciudades
+    const A = PINS.jalisco, B = PINS.gouda, C = { x: 38, y: 0 };
+    g.fillStyle = '#978EAB';
+    for (let i = 2; i < 40; i++) {
+      if (i % 3 === 0) continue;
+      const u = i / 40, x = (1 - u) ** 2 * A.x + 2 * (1 - u) * u * C.x + u * u * B.x, y = (1 - u) ** 2 * A.y + 2 * (1 - u) * u * C.y + u * u * B.y;
+      g.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+    const pulse = reduce ? 1 : (Math.sin(S.t * 0.12) + 1) / 2;
+    for (const [id, p] of Object.entries(PINS)) {
+      const on = id === T.id;
+      if (on) {
+        g.fillStyle = `rgba(244, 194, 122, ${0.25 + 0.35 * pulse})`;
+        g.fillRect(p.x - 2, p.y - 1, 6, 4); g.fillRect(p.x - 1, p.y - 2, 4, 6);
+      }
+      g.fillStyle = '#1F1A2B'; g.fillRect(p.x - 1, p.y - 1, 4, 4);
+      g.fillStyle = on ? '#F4C27A' : '#978EAB'; g.fillRect(p.x, p.y, 2, 2);
+    }
+  }
+
   /* ---------- ciudad y textos ---------- */
 
   const cityBtn = document.getElementById('city');
@@ -426,12 +500,14 @@
     document.querySelectorAll('[data-city]').forEach((el) => { if (el !== document.documentElement) el.hidden = el.dataset.city !== T.id; });
     const other = T.id === 'gouda' ? 'Jalisco' : 'Gouda';
     if (cityBtn) {
-      cityBtn.dataset.city = T.id;
+      cityBtn.dataset.current = T.id;
       cityBtn.setAttribute('aria-label', `Ciudad: ${T.label}. Cambiar a ${other}`);
       cityBtn.title = `Ir a ${other}`;
     }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', T.bg);
+    drawMap();
+    document.dispatchEvent(new CustomEvent('mc:city', { detail: T.id }));
   }
   if (cityBtn) {
     cityBtn.addEventListener('click', () => {
@@ -450,7 +526,7 @@
   document.addEventListener('pointerleave', () => { pointer.x = pointer.y = -999; });
 
   addEventListener('click', (e) => {
-    if (e.target.closest('.panel, .side, .controls, a, button')) return;
+    if (e.target.closest('.panel, .side, .controls, a, button, .plaza')) return;
     const x = e.clientX / PX, y = e.clientY / PX;
     for (const l of S.lamps) {
       const p = lightAt(l);
