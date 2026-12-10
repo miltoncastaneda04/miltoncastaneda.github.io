@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Milton Castañeda, un paseo por Gouda</title>
+  <title>Milton Castañeda, un paseo</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1F1A2B">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=Jersey+15&display=swap" rel="stylesheet">
   <style>
-    /* Un paseo por Gouda.
+    /* Un paseo: un día por Gouda y al siguiente por Jalisco.
        La calle (canvas) cambia de la tarde a la noche; el CV vive en paneles ciruela
        con esquinas escalonadas y sombra de bloque, legibles a cualquier hora.
        Títulos, fechas y cifras en Jersey 15; texto en Figtree. */
@@ -257,6 +257,8 @@
     .controls button:hover, .controls button:focus-visible { opacity: 1; color: var(--amber); }
     .controls svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
     #daynight { margin-bottom: 8px; }
+    #city[data-city="gouda"] .c-jalisco, #city[data-city="jalisco"] .c-gouda { display: none; }
+    [hidden] { display: none !important; }
     #daynight[data-mode="auto"] .m-night, #daynight[data-mode="auto"] .m-day,
     #daynight[data-mode="night"] .m-auto, #daynight[data-mode="night"] .m-day,
     #daynight[data-mode="day"] .m-auto, #daynight[data-mode="day"] .m-night { display: none; }
@@ -309,7 +311,7 @@
           <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a>
         </div>
-        <p class="hint">Baja despacio. La calle se va haciendo de noche contigo.</p>
+        <p class="hint"><span data-city="gouda">Hoy la calle amanece en Gouda.</span><span data-city="jalisco" hidden>Hoy la calle amanece en Jalisco.</span> Baja despacio: se va haciendo de noche contigo.</p>
       </div>
     </section>
 
@@ -317,7 +319,7 @@
       <div class="panel">
         <h2>Quién soy</h2>
         <p style="margin-top:1rem">Trabajo donde las cosas fallan: logs, incidentes y redes que hay que entender rápido y documentar bien.</p>
-        <p>Vengo del soporte de red en una institución financiera, automatizo con Python y Bash, y me muevo en Linux y Windows. Vivo en Guadalajara con Nala, Chapo y un hámster que tiene su propio frasco de chocolate. Estoy aprendiendo neerlandés, por eso esta calle se parece a Gouda.</p>
+        <p>Vengo del soporte de red en una institución financiera, automatizo con Python y Bash, y me muevo en Linux y Windows. Vivo en Guadalajara con Nala, Chapo y un hámster que tiene su propio frasco de chocolate. Por eso esta calle amanece un día en Jalisco, que es mi casa, y al siguiente en Gouda, porque estoy aprendiendo neerlandés.</p>
       </div>
     </section>
 
@@ -416,13 +418,17 @@
     <section class="card stop end" id="fin">
       <div class="panel">
         <h2>Aquí termina el primer tramo</h2>
-        <p style="margin-top:1rem">Este es un prototipo. Más adelante la calle sigue con el puente de Estudios, los letreros de Certificaciones, las ventanas de Proyectos y el ayuntamiento iluminado al final.</p>
-        <p class="hint">Si dejas al gato en paz, se sienta junto a un farol. Los faroles se encienden y apagan con un clic.</p>
+        <p style="margin-top:1rem">Este es un prototipo. Más adelante la calle sigue con Estudios, Certificaciones y Proyectos, y termina <span data-city="gouda">en el ayuntamiento iluminado</span><span data-city="jalisco" hidden>en la Minerva</span>.</p>
+        <p class="hint">Si dejas al gato en paz, se sienta junto a un farol. Los faroles se encienden y apagan con un clic, y el botón de arriba cambia de ciudad.</p>
       </div>
     </section>
   </main>
 
   <div class="controls">
+    <button id="city" aria-label="Cambiar de ciudad" title="Cambiar de ciudad">
+      <svg class="c-gouda" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v6H1V3h1V2h1V1h1zM3 5v4h3V5z"/></svg>
+      <svg class="c-jalisco" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v5H4zM1 2h1v2h1v1H2V4H1zm6 0h1v2H7v1H6V4h1zM0 5h1v1h1v1h5V6h1V5h1v2H8v1H1V7H0zM2 8h5v1H2z"/></svg>
+    </button>
     <button id="daynight" data-mode="auto" aria-label="Hora del día: automática según el scroll" title="Hora: automática">
       <svg class="m-auto" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1h1v1h1v5H7v1H6v1H3V8H2V7H1V2h1V1h1zm0 2v5h1V2z"/></svg>
       <svg class="m-night" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H4v1H3v5h1v1h2v1H3V8H2V7H1V2h1V1h1z"/></svg>
@@ -436,6 +442,9 @@
     </button>
   </div>
 
-  <script src="street.js"></script>
+  <script src="kit.js"></script>
+  <script src="gouda.js"></script>
+  <script src="jalisco.js"></script>
+  <script src="calle.js"></script>
 </body>
 </html>
