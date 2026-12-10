@@ -46,27 +46,6 @@
     '....OOOO....'
   ], { r: '#D9364F', R: '#F06A8A', g: '#4F8A3E', o: '#B5653F', O: '#8E4A2D' });
 
-  const TEJUINO = sprite([
-    '.......pwpw.......',
-    '....pwpwpwpwpw....',
-    '..pwpwpwpwpwpwpw..',
-    '.pwpwpwpwpwpwpwpw.',
-    '........kk........',
-    '..ccc...kk..LLL...',
-    '.cTTTc..kk..LlL...',
-    '.cTtTc..kk........',
-    '.cTTTc..kk..s.s...',
-    '.ccccc..kk..s.s...',
-    'bbbbbbbbbbbbbbbbbb',
-    'bBBBBBBBBBBBBBBBBb',
-    'bBBwBBBBBBBBBwBBBb',
-    'bBBBBBBBBBBBBBBBBb',
-    'bbbbbbbbbbbbbbbbbb',
-    '..k...........k...',
-    '.kkk.........kkk..',
-    '..k...........k...'
-  ], { p: '#E8487A', w: '#F6F1E8', k: '#2B2734', c: '#DDEBF0', T: '#B97C45', t: '#D49A5E', L: '#7DB54A', l: '#B7DB7A', s: '#DDEBF0', b: '#8A5A3A', B: '#3E8E9A' });
-
   const TEQUILA = sprite([
     '...a..A..a....a.',
     '...a..A..a...aa.',
@@ -81,24 +60,6 @@
     '.t............t.',
     '.t............t.'
   ], { a: '#CFE3E8', A: '#D99A3E', L: '#F6F1E8', g: '#5E9F92', c: '#E8F0F2', t: '#A9805A', T: '#7C5A3D', p: '#3EA8B0', P: '#F2B33D' });
-
-  const TACOS = sprite([
-    '.......rwrwrw.......',
-    '....rwrwrwrwrwrw....',
-    '..rwrwrwrwrwrwrwrw..',
-    '.rwrwrwrwrwrwrwrwrw.',
-    '.........kk.........',
-    '.........kk.........',
-    '..ggC....kk..ToT.ToT',
-    'ssssssssssssssssssss',
-    'sSSSSSSSSSSSSSSSSSSs',
-    'sSSRRRRRRRRRRRRRRSSs',
-    'sSSSSSSSSSSSSSSSSSSs',
-    'ssssssssssssssssssss',
-    '..k..............k..',
-    '.kkk............kkk.',
-    '..k..............k..'
-  ], { r: '#C9364F', w: '#F6F1E8', k: '#2B2734', g: '#4F8A3E', C: '#D23B2B', T: '#E9C98A', o: '#8A4A2E', s: '#C9CCD6', S: '#A9AEBB', R: '#C9364F' });
 
   const AGAVE = sprite([
     '....a....',
@@ -289,7 +250,8 @@
   }
 
   const PICADO = ['#E8487A', '#F2B33D', '#3EA8B0', '#8A5CC0', '#7DB54A', '#F6F1E8'];
-  let minervaY = null;
+  let minervaY = null, catedralY = null, taqueriaAt = null, tejuinoAt = null;
+  const J = window.MC.jal;
 
   window.MC.themes.jalisco = {
     id: 'jalisco',
@@ -305,21 +267,39 @@
     midBg: '#C9B3A2',
     litGlass: '#FFC867',
     facade,
+    inlay: { word: 'GUADALAJARA', stone: '#B9927C', lit: '#C9A38D', shade: '#9C7663' },
 
     setup(S) {
       minervaY = S.anchors.fin ? S.anchors.fin + 120 : null;
+      catedralY = S.anchors.exp ? S.anchors.exp + 40 : null;
+      taqueriaAt = null;
       const props = [];
-      const free = (side, y) => !S.lamps.some((l) => l.side === side && Math.abs(l.y - y) < 26);
-      const placeAt = (side, y, s, extra = {}) => {
+      const free = (side, y, h) => !S.lamps.some((l) => l.side === side && y > l.y - 22 && y - h < l.y + 4) &&
+        !props.some((p) => p.side === side && Math.abs(p.y - y) < h + 6);
+      const placeAt = (side, y, w, h, extra) => {
         let yy = y;
-        while (!free(side, yy)) yy += 12;
-        const x = side === 'L' ? S.pathX0 - 3 - s.w - 1 : S.pathX1 + 4;
-        props.push({ x, y: yy, s, ...extra });
+        while (!free(side, yy, h)) yy += 8;
+        const x = side === 'L' ? S.pathX0 - 3 - w - 1 : S.pathX1 + 4;
+        if (x < 2 || x + w > S.W + 20) return null;
+        const p = { x, y: yy, side, w, h, ...extra };
+        props.push(p);
+        return p;
       };
-      if (S.anchors.who) placeAt('L', S.anchors.who + 70, TEJUINO);
-      if (S.anchors.exp) placeAt('R', S.anchors.exp + 10, TEQUILA);
-      if (S.anchors.jobs[1]) placeAt('L', S.anchors.jobs[1] + 60, TACOS, { steam: true });
+      // escenas grandes, cada una con su ciclo
+      if (S.anchors.who) tejuinoAt = placeAt('L', S.anchors.who + 80, J.tejuinero.w, 48, { draw: J.tejuinero });
+      if (S.anchors.jobs[1]) taqueriaAt = placeAt('R', S.anchors.jobs[1] + 70, J.taqueria.w, 50, { draw: J.taqueria });
+      const lamp = S.lamps.find((l) => l.side === 'R' && !l.now && S.anchors.who && l.y > S.anchors.who + 60);
+      if (lamp && S.zone.R + 10 < S.W) props.push({ x: lamp.x + 15, y: lamp.y + 1, side: 'M', w: J.mariachis.w, h: 30, draw: J.mariachis, lamp });
+      if (S.anchors.jobs[2]) placeAt('L', S.anchors.jobs[2] + 60, TEQUILA.w, TEQUILA.h, { s: TEQUILA, draw: (g, x, base) => { window.MC.shadow(g, x + 1, base - 1, TEQUILA.w - 2); g.drawImage(TEQUILA.c, x, base - TEQUILA.h); } });
       return props;
+    },
+
+    // la calandria hace su ruta aunque no la estés viendo
+    things(g, S, add) {
+      if (S.reduce) return;
+      const c = J.calandriaState(S, Date.now() / 33.3);
+      if (!S.visible(c.y, 40)) return;
+      add(c.y, () => J.calandriaDraw(g, Math.round(c.x), S.scr(c.y), c.dir, c.moving ? S.t : 0, S));
     },
 
     far(g, S) {
@@ -339,6 +319,9 @@
           g.drawImage(AGAVE.c, x, row * 8 - ry);
         }
       }
+      if (catedralY !== null && zone.L > 46 && S.visible(catedralY, 80)) {
+        J.catedral(g, Math.round(zone.L / 2), S.scr(catedralY), S);
+      }
       if (minervaY !== null && zone.L > 40 && S.visible(minervaY, 60)) {
         const x = Math.round(zone.L / 2 - MINERVA.w / 2), y = S.scr(minervaY) - MINERVA.h;
         g.fillStyle = '#C9B3A2';
@@ -351,7 +334,7 @@
       const roll = Math.random(), down = Math.random() < 0.6;
       const lanes = S.walkLanes();
       if (!lanes.length) return null;
-      if (roll < 0.3) return { kind: 'mariachi', frames: mariachi(down), x: pick(lanes), speed: 0.25, dir: down ? 1 : -1, rate: 9 };
+      if (roll < 0.12) return { kind: 'mariachi', frames: mariachi(down), x: pick(lanes), speed: 0.25, dir: down ? 1 : -1, rate: 9 };
       if (roll < 0.45) return { kind: 'nala', frames: NALA, x: lanes[0], speed: 0.4, dir: 1, rate: 8 };
       return { kind: 'person', frames: person(pick(peoplePal), down), x: pick(lanes), speed: 0.3, dir: down ? 1 : -1, rate: 8 };
     },
@@ -365,17 +348,28 @@
       NOTE.forEach((r, i) => { for (let j = 0; j < r.length; j++) if (r[j] === '#') g.fillRect(nx + j, ny + i, 1, 1); });
     },
 
-    propExtra(g, p, x, y, S) {
-      if (!p.steam || S.reduce) return;
-      g.fillStyle = 'rgba(255, 255, 255, 0.7)';
-      for (let i = 0; i < 2; i++) {
-        const k = (S.t + i * 15) % 30;
-        g.fillRect(x + 15 + i * 2 + Math.round(Math.sin((S.t + i * 9) * 0.2)), y + 6 - Math.floor(k / 4), 1, 1);
-      }
-    },
-
     // la Minerva con sus reflectores de noche
     lights(S, hole, shine) {
+      // foco y flama de la taquería
+      if (taqueriaAt && S.visible(taqueriaAt.y, 60) && S.night > 0.15) {
+        const x = taqueriaAt.x, b = S.scr(taqueriaAt.y);
+        hole(x + 20, b - 26, 26, 0.85 * S.night);
+        shine(x + 20, b - 32, 5, 0.9 * S.night);
+        shine(x + 7, b - 22, 10, 0.5 * S.night, '255, 140, 60');
+      }
+      if (tejuinoAt && S.visible(tejuinoAt.y, 60) && S.night > 0.15) {
+        const x = tejuinoAt.x, b = S.scr(tejuinoAt.y);
+        hole(x + 17, b - 20, 22, 0.75 * S.night);
+        shine(x + 17, b - 38, 6, 0.6 * S.night);
+      }
+      // faroles de la calandria
+      if (!S.reduce) {
+        const c = J.calandriaState(S, Date.now() / 33.3);
+        if (S.visible(c.y, 30) && S.night > 0.35) {
+          const b = S.scr(c.y), off = c.dir > 0 ? -21 : -12;
+          for (const dx of [-7, 8]) { hole(c.x + dx, b + off, 7, 0.7 * S.night); shine(c.x + dx, b + off, 4, 0.6 * S.night); }
+        }
+      }
       if (minervaY === null || S.zone.L <= 40 || S.night < 0.2 || !S.visible(minervaY, 60)) return;
       const x = Math.round(S.zone.L / 2), y = S.scr(minervaY) - 16;
       hole(x, y, 26, 0.8 * S.night);

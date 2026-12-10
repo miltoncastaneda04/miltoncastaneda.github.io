@@ -181,6 +181,97 @@
   let trees = [];
   let duck = null, duckNext = 20 * 30;
 
+  /* ---------- la ciclista: vive en su ruta aunque no la veas ---------- */
+  // Sale de su casa con la bici, rueda por la orilla, se para en un farol a tocar el timbre,
+  // estaciona junto a otra puerta, entra, sale un rato después y regresa.
+  const riderPal = { h: '#E8C987', s: '#F0CDB8', c: '#3E5C7A', C: '#C9364F', d: '#2F2D3B', k: '#2B2734' };
+  const RIDE_DOWN = cyclist(riderPal);
+  const RIDE_UP = [
+    sprite([...PERSON(false).slice(0, 8), 'kkkkkkk', '...k...', '..kkk..', '...k...', '...k...'], riderPal),
+    sprite([...PERSON(false).slice(0, 8), 'kkkkkkk', '...k...', '..kkk..', '...k...', '..k.k..'], riderPal)
+  ];
+  const WALKER = person(riderPal, true);
+  const RIDER_BIKE = makeBike('#3F6B55');
+  const RIDER_BIKE_L = flip(RIDER_BIKE);
+  let ride = null;
+
+  function rideLayout(S) {
+    const FH = 66;
+    const yA = FH + 64;
+    const target = S.anchors.jobs[0] || S.anchors.exp || 600;
+    const yB = Math.max(3, Math.round((target - 20) / FH)) * FH + 64;
+    const lamp = S.lamps.find((l) => l.side === 'R' && l.y > yA + 40 && l.y < yB - 30);
+    if (!ride || ride.yA !== yA || ride.yB !== yB) ride = { yA, yB, state: 'inA', timer: 4 * 30, u: 0, y: yA, rang: false };
+    ride.stopY = lamp ? lamp.y + 6 : null;
+  }
+
+  function rideUpdate(S) {
+    const r = ride;
+    if (!r) return;
+    const dist = Math.max(10, (S.zone.R + 7) - (S.pathX1 - 9));
+    const step = 0.35 / dist;
+    switch (r.state) {
+      case 'inA': case 'inB':
+        if (--r.timer <= 0) { r.state = r.state === 'inA' ? 'outA' : 'outB'; r.u = 0; }
+        break;
+      case 'outA': case 'outB':
+        r.u += step;
+        if (r.u >= 1) { r.u = 1; r.state = r.state === 'outA' ? 'down' : 'up'; r.rang = false; }
+        break;
+      case 'down': case 'up': {
+        const dir = r.state === 'down' ? 1 : -1, end = dir > 0 ? r.yB : r.yA;
+        if (r.stopY !== null && !r.rang && Math.abs(r.y - r.stopY) < 1) { r.state = 'ring'; r.timer = 60; r.ringDir = dir; if (S.visible(r.y, 10)) window.MC.sound?.sfx('bell'); break; }
+        r.y += 0.9 * dir;
+        if ((dir > 0 && r.y >= end) || (dir < 0 && r.y <= end)) { r.y = end; r.state = dir > 0 ? 'walkB' : 'walkA'; }
+        break;
+      }
+      case 'ring':
+        if (--r.timer <= 0) { r.rang = true; r.state = r.ringDir > 0 ? 'down' : 'up'; }
+        break;
+      case 'walkA': case 'walkB':
+        r.u -= step;
+        if (r.u <= 0) { r.u = 0; r.state = r.state === 'walkB' ? 'inB' : 'inA'; r.timer = (r.state === 'inB' ? 18 : 26) * 30; }
+        break;
+    }
+  }
+
+  function rideDraw(g, S, add) {
+    const r = ride;
+    if (!r) return;
+    const doorX = S.zone.R + 7, laneX = S.pathX1 - 9;
+    if (r.state === 'inB' && S.visible(r.yB, 30)) {
+      add(r.yB - 2, () => g.drawImage(RIDER_BIKE.c, doorX + 6, S.scr(r.yB) - RIDER_BIKE.h - 2));
+      return;
+    }
+    if (r.state === 'inA') return;
+    if (!S.visible(r.y, 40)) return;
+    const y = S.scr(r.y);
+    add(r.y, () => {
+      if (r.state === 'outA' || r.state === 'outB' || r.state === 'walkA' || r.state === 'walkB') {
+        const x = Math.round(doorX + (laneX - doorX) * r.u);
+        const leaving = r.state.startsWith('out');
+        const fr = WALKER[Math.floor(S.t / 8) % 2];
+        const bike = leaving ? RIDER_BIKE_L : RIDER_BIKE;
+        const bx = leaving ? x - 20 : x + 4;
+        g.drawImage(bike.c, bx, y - bike.h);
+        window.MC.shadow(g, x - 3, y - 1, fr.w - 2);
+        g.drawImage(fr.c, x - 4, y - fr.h);
+        return;
+      }
+      const up = r.state === 'up' || (r.state === 'ring' && r.ringDir < 0);
+      const frames = up ? RIDE_UP : RIDE_DOWN;
+      const fr = r.state === 'ring' ? frames[0] : frames[Math.floor(S.t / 5) % 2];
+      const x = laneX - Math.floor(fr.w / 2);
+      window.MC.shadow(g, x + 1, y - 1, fr.w - 2);
+      g.drawImage(fr.c, x, y - fr.h);
+      if (r.state === 'ring' && !S.reduce && r.timer % 20 > 6) {
+        g.fillStyle = '#F4C27A';
+        g.fillRect(x + fr.w + 1, y - fr.h + 2, 1, 2); g.fillRect(x + fr.w + 3, y - fr.h + 1, 1, 3);
+        g.fillRect(x - 2, y - fr.h + 2, 1, 2); g.fillRect(x - 4, y - fr.h + 1, 1, 3);
+      }
+    });
+  }
+
   window.MC.themes.gouda = {
     id: 'gouda',
     label: 'Gouda',
@@ -195,6 +286,7 @@
     midBg: '#A79DBA',
     litGlass: '#FFD27A',
     facade,
+    inlay: { word: 'GOUDA', stone: '#CBA08F', lit: '#DDB5A4', shade: '#9E6D5F' },
 
     setup(S) {
       let seed = 11;
@@ -212,8 +304,11 @@
         const b = makeBike(bikeColors[i % bikeColors.length]);
         props.push({ x: l.side === 'L' ? l.x - 17 : l.x + 11, y: l.y - 1, s: l.side === 'L' ? flip(b) : b });
       });
+      rideLayout(S);
       return props;
     },
+
+    things(g, S, add) { rideDraw(g, S, add); },
 
     far(g, S) {
       const { W, H, zone, t } = S;
@@ -256,9 +351,8 @@
     npc(S, pick) {
       const roll = Math.random(), down = Math.random() < 0.6, pal = pick(peoplePal);
       const lanes = S.walkLanes();
-      if (roll < 0.2) return { kind: 'bike', frames: cyclist(pal), x: pick([S.pathX0 + 5, S.pathX1 - 5]), speed: 0.9, dir: 1, rate: 5 };
       if (!lanes.length) return null;
-      if (roll < 0.38) return { kind: 'nala', frames: NALA, x: lanes[0], speed: 0.4, dir: 1, rate: 8 };
+      if (roll < 0.22) return { kind: 'nala', frames: NALA, x: lanes[0], speed: 0.4, dir: 1, rate: 8 };
       return { kind: 'person', frames: person(pal, down), x: pick(lanes), speed: 0.3, dir: down ? 1 : -1, rate: 8, umbrella: Math.random() < 0.25 };
     },
 
@@ -266,7 +360,18 @@
       if (n.umbrella) g.drawImage(UMBRELLA.c, Math.round(x - UMBRELLA.w / 2), top - 4);
     },
 
+    // el faro de la bici de noche
+    lights(S, hole, shine) {
+      const r = ride;
+      if (!r || S.night < 0.3 || !['down', 'up', 'ring'].includes(r.state) || !S.visible(r.y, 40)) return;
+      const up = r.state === 'up' || (r.state === 'ring' && r.ringDir < 0);
+      const x = S.pathX1 - 9, y = S.scr(r.y) + (up ? -20 : 3);
+      hole(x, y + (up ? -6 : 6), 12, 0.6 * S.night);
+      shine(x, y, 3, 0.8 * S.night, '255, 246, 214');
+    },
+
     update(S) {
+      if (!S.reduce) rideUpdate(S);
       if (S.reduce || S.zone.L <= 40) { duck = null; return; }
       if (!duck) { if (--duckNext <= 0) duck = { y: S.sy - 6 }; return; }
       duck.y += 0.12;
