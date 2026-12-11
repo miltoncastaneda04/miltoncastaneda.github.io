@@ -154,7 +154,7 @@
       obj(c, 18, 200, ww, wh);
       solids.push({ x: 20, y: 160, w: ww - 4, h: 38 });
       wins.push({ x: 18 + 9, y: 200 - wh + 1 + wh - 1 - 40, w: 9, h: 12, at: 0.4, cross: true }, { x: 18 + 56, y: 200 - 40, w: 9, h: 12, at: 0.5, cross: true });
-      spots.push({ x: 56, y: 204, r: 16, h: 50, id: 'waag', secret: true, use: (P) => { P.find('waag'); P.say([{ lang: 'nl', text: 'De Waag. Hier werd vroeger de kaas gewogen.', tr: 'La Waag: aquí se pesaba el queso. En el frontón todavía se ve la báscula.' }]); } });
+      spots.push({ x: 56, y: 204, r: 16, h: 50, id: 'waag', secret: true, use: (P) => { P.find('waag'); P.say([{ lang: 'nl', text: 'De Waag. Hier werd vroeger de kaas gewogen.', en: "The Waag: cheese used to be weighed here. You can still see the scale on the pediment.", es: 'La Waag: aquí se pesaba el queso. En el frontón todavía se ve la báscula.' }]); } });
     }
 
     /* ---------- el ayuntamiento ---------- */
@@ -228,7 +228,7 @@
       solids.push({ x: x0 + cx - 31, y: base - 86, w: 62, h: 74 }, { x: x0 + cx - 14, y: base - 12, w: 28, h: 12 });
       spots.push({ x: SH.x, y: base + 3, r: 18, h: 60, id: 'carillon', secret: true, use: (P) => {
         P.find('carillon'); carillon = 900; MC.sound?.sfx('carillon');
-        P.say([{ lang: 'nl', text: 'Het carillon speelt. Elk halfuur komen de poppetjes naar buiten.', tr: 'Suena el carillón: cada media hora salen las figuritas a la ventana.' }]);
+        P.say([{ lang: 'nl', text: 'Het carillon speelt. Elk halfuur komen de poppetjes naar buiten.', en: "The carillon is playing: every half hour the little figures come out to the window.", es: 'Suena el carillón: cada media hora salen las figuritas a la ventana.' }]);
       } });
       if (dec) for (let i = 0; i < 5; i++) candles.push({ x: x0 + cx - 12 + i * 6, y: base - 2 - i % 2 });
     }
@@ -326,8 +326,8 @@
     spots.push({ get x() { return berrie.x + 12; }, get y() { return berrie.y + 2; }, r: 18, h: 26, id: 'kaasdrager', secret: true, use: (P) => {
       berrie.pause = Math.max(berrie.pause, 200);
       P.find('kaasdrager');
-      P.say([{ who: 'Kaasdrager', lang: 'nl', text: 'Honderdzestig kilo op de berrie, en jij klaagt over je rugzak?', tr: 'Ciento sesenta kilos en la camilla, ¿y tú te quejas de tu mochila?' },
-        { who: 'Kaasdrager', lang: 'nl', text: 'De echte kaasmarkt is op donderdag, van april tot augustus. Vandaag oefenen we.', tr: 'El mercado de verdad es los jueves, de abril a agosto. Hoy estamos ensayando.' }]);
+      P.say([{ who: 'Kaasdrager', lang: 'nl', text: 'Honderdzestig kilo op de berrie, en jij klaagt over je rugzak?', en: "A hundred and sixty kilos on the barrow, and you complain about your backpack?", es: 'Ciento sesenta kilos en la camilla, ¿y tú te quejas de tu mochila?' },
+        { who: 'Kaasdrager', lang: 'nl', text: 'De echte kaasmarkt is op donderdag, van april tot augustus. Vandaag oefenen we.', en: "The real cheese market is on Thursdays, from April to August. Today we are rehearsing.", es: 'El mercado de verdad es los jueves, de abril a agosto. Hoy estamos ensayando.' }]);
     } });
 
     /* ---------- gente que platica ---------- */
@@ -349,9 +349,9 @@
 
     // la tienda de queso
     talker('kaas', row[1].x + 14, TOP + 10, { h: '#C8C2BC', s: '#F0CDB8', c: '#F4F1EC', C: '#D9D2C6', d: '#3C3A4A', k: pz.K }, (P) => P.has('kaas')
-      ? [{ who: 'Kaasboer', lang: 'nl', text: 'Echte Goudse kaas komt van hier. De rest is gewoon kaas.', tr: 'El queso de Gouda de verdad es de aquí. Lo demás es solo queso.' }]
-      : [{ who: 'Kaasboer', lang: 'nl', text: 'Jong, belegen of oud? Proef maar!', tr: '¿Joven, madurado o añejo? ¡Prueba!' },
-        { who: 'Kaasboer', lang: 'nl', text: 'Alsjeblieft, een blokje oude kaas. Met mosterd, als je durft.', tr: 'Ten, un cubito de queso añejo. Con mostaza, si te atreves.' }],
+      ? [{ who: 'Kaasboer', lang: 'nl', text: 'Echte Goudse kaas komt van hier. De rest is gewoon kaas.', en: "Real Gouda cheese comes from here. Everything else is just cheese.", es: 'El queso de Gouda de verdad es de aquí. Lo demás es solo queso.' }]
+      : [{ who: 'Kaasboer', lang: 'nl', text: 'Jong, belegen of oud? Proef maar!', en: "Young, matured or aged? Have a taste!", es: '¿Joven, madurado o añejo? ¡Prueba!' },
+        { who: 'Kaasboer', lang: 'nl', text: 'Alsjeblieft, een blokje oude kaas. Met mosterd, als je durft.', en: "Here you go, a cube of aged cheese. With mustard, if you dare.", es: 'Ten, un cubito de queso añejo. Con mostaza, si te atreves.' }],
     { secret: true, after: (P) => P.give('kaas') });
     // cubitos de queso que el kaasboer tiene en la mano
     for (let i = 0; i < 3; i++) { const xx = row[1].x + 32 + i * 11; obj((() => { const [c, a] = canvas(13, 10); wheel(a, 1, 1); return c; })(), xx, TOP + 10, 13, 10); }
@@ -366,8 +366,8 @@
     } });
     solids.push({ x: kx + 1, y: kb - 12, w: kraam.bw - 2, h: 11 });
     talker('stroopwafel', kx + 26, kb - 13, { h: '#D9B26A', s: '#F2D2BF', c: '#C2303A', C: '#9E2630', d: '#3C3A4A', k: pz.K }, (P) => P.has('stroopwafel')
-      ? [{ who: 'Stroopwafelkraam', lang: 'nl', text: 'Nog eentje? Je bent echt al een beetje Nederlands.', tr: '¿Otro? Ya eres un poquito neerlandés.' }]
-      : [{ who: 'Stroopwafelkraam', lang: 'nl', text: 'Verse stroopwafels! Leg hem even op je koffie, dan smelt de stroop.', tr: '¡Stroopwafels recién hechos! Ponlo un ratito sobre tu café y se derrite el jarabe.' }],
+      ? [{ who: 'Stroopwafelkraam', lang: 'nl', text: 'Nog eentje? Je bent echt al een beetje Nederlands.', en: "Another one? You are already a little bit Dutch.", es: '¿Otro? Ya eres un poquito neerlandés.' }]
+      : [{ who: 'Stroopwafelkraam', lang: 'nl', text: 'Verse stroopwafels! Leg hem even op je koffie, dan smelt de stroop.', en: "Fresh stroopwafels! Rest it on your coffee for a moment and the syrup melts.", es: '¡Stroopwafels recién hechos! Ponlo un ratito sobre tu café y se derrite el jarabe.' }],
     { secret: true, after: (P) => P.give('stroopwafel') });
     spots[spots.length - 1].y = kb + 2;
 
@@ -379,23 +379,23 @@
       solids.push({ x: xx + 5, y: yy - 6, w: 12, h: 4 });
     }
     talker('oma', terrace[0][0] + 2, terrace[0][1] + 1, pals[4], (P) => P.player.kind === 'nala'
-      ? [{ who: 'Oma', lang: 'nl', text: 'Nala! Waar is Milton? Die jongen oefent zijn Nederlands bij mij.', tr: '¡Nala! ¿Dónde está Milton? Ese muchacho practica su neerlandés conmigo.' }]
-      : [{ who: 'Oma', lang: 'nl', text: 'Milton? Die jongen oefent zijn Nederlands bij mij. Zijn g wordt al beter.', tr: '¿Milton? Ese muchacho practica su neerlandés conmigo. Su g ya va mejorando.' }],
+      ? [{ who: 'Oma', lang: 'nl', text: 'Nala! Waar is Milton? Die jongen oefent zijn Nederlands bij mij.', en: "Nala! Where is Milton? That boy practices his Dutch with me.", es: '¡Nala! ¿Dónde está Milton? Ese muchacho practica su neerlandés conmigo.' }]
+      : [{ who: 'Oma', lang: 'nl', text: 'Milton? Die jongen oefent zijn Nederlands bij mij. Zijn g wordt al beter.', en: "Milton? That boy practices his Dutch with me. His g is getting better.", es: '¿Milton? Ese muchacho practica su neerlandés conmigo. Su g ya va mejorando.' }],
     { seated: true, extra: (gg, P, x, y) => { px(gg, '#F2EEE6', x + 5, y - 9, 3, 3); px(gg, '#6B4A33', x + 5, y - 9, 3, 1); } });
     talker('student', terrace[1][0] + 20, terrace[1][1] + 1, pals[3], [
-      { who: 'Student', lang: 'nl', text: 'Hij leest logbestanden zoals mijn oma de krant: elke regel, met koffie.', tr: 'Lee logs como mi abuela el periódico: cada línea, con café.' },
-      { who: 'Student', lang: 'nl', text: 'Fortinet NSE 1 en 2, zei hij. Ik weet niet wat het is, maar het klinkt veilig.', tr: 'Dijo que tiene Fortinet NSE 1 y 2. No sé qué es, pero suena seguro.' }
+      { who: 'Student', lang: 'nl', text: 'Hij leest logbestanden zoals mijn oma de krant: elke regel, met koffie.', en: "He reads log files the way my grandma reads the paper: every line, with coffee.", es: 'Lee logs como mi abuela el periódico: cada línea, con café.' },
+      { who: 'Student', lang: 'nl', text: 'Fortinet NSE 1 en 2, zei hij. Ik weet niet wat het is, maar het klinkt veilig.', en: "Fortinet NSE 1 and 2, he said. I do not know what that is, but it sounds safe.", es: 'Dijo que tiene Fortinet NSE 1 y 2. No sé qué es, pero suena seguro.' }
     ], { seated: true, extra: (gg, P, x, y) => { px(gg, '#4A4458', x - 9, y - 9, 6, 1); px(gg, '#8FD6A5', x - 9, y - 12, 6, 3); px(gg, '#2B2734', x - 9, y - 12, 6, 1); } });
 
     // turista que habla inglés
     talker('tourist', 130, 214, { h: '#3B2B26', s: '#E2B49A', c: '#E8732E', C: '#C25E1F', d: '#5A7A9E', k: pz.K }, [
-      { who: 'Tourist', lang: 'en', text: 'I asked for a little cheese. They gave me a wheel. I live here now.', tr: 'Pedí un poquito de queso. Me dieron una rueda entera. Ahora vivo aquí.' }
+      { who: 'Tourist', lang: 'en', text: 'I asked for a little cheese. They gave me a wheel. I live here now.', es: 'Pedí un poquito de queso. Me dieron una rueda entera. Ahora vivo aquí.' }
     ], { dir: 'right', extra: (gg, P, x, y) => { px(gg, '#E9B23A', x + 4, y - 8, 6, 3); px(gg, '#F4CE6A', x + 4, y - 8, 6, 1); } });
 
     // el de la bici descompuesta, junto al puente
     talker('kapot', 236, CANAL.y0 - 22, pals[0], [
-      { who: 'Fietser', lang: 'nl', text: 'Mijn fiets is kapot. Alweer.', tr: 'Mi bici está rota. Otra vez.' },
-      { who: 'Fietser', lang: 'nl', text: 'Ach, dan vis ik die uit de gracht wel op.', tr: 'Bueno, pues saco la que está en el canal.' }
+      { who: 'Fietser', lang: 'nl', text: 'Mijn fiets is kapot. Alweer.', en: "My bike is broken. Again.", es: 'Mi bici está rota. Otra vez.' },
+      { who: 'Fietser', lang: 'nl', text: 'Ach, dan vis ik die uit de gracht wel op.', en: "Oh well, I will just fish that one out of the canal.", es: 'Bueno, pues saco la que está en el canal.' }
     ], { secret: true, dir: 'left', before: (gg, P, x, y) => {
       // bici de cabeza, con la rueda girando
       const X = x - 26, Y = y - 2;
@@ -422,9 +422,9 @@
     solids.push({ x: 136, y: CANAL.y0 - 12, w: 30, h: 6 });
     spots.push({ x: 150, y: CANAL.y0 - 10, r: 18, h: 18, id: 'bob', secret: true, use: (P) => {
       P.find('bob');
-      P.say([{ who: 'Joris', lang: 'nl', text: 'Top, ik ben Bob!', tr: '¡Va, yo soy el que maneja!' },
-        { who: 'Sem', lang: 'nl', text: 'Jij hebt niet eens een auto.', tr: 'Ni siquiera tienes coche.' },
-        { who: 'Joris', lang: 'nl', text: 'Precies. Daarom.', tr: 'Exacto. Por eso.' }]);
+      P.say([{ who: 'Joris', lang: 'nl', text: 'Top, ik ben Bob!', en: "Sure, I am the designated driver!", es: '¡Va, yo soy el que maneja!' },
+        { who: 'Sem', lang: 'nl', text: 'Jij hebt niet eens een auto.', en: "You do not even have a car.", es: 'Ni siquiera tienes coche.' },
+        { who: 'Joris', lang: 'nl', text: 'Precies. Daarom.', en: "Exactly. That is why.", es: 'Exacto. Por eso.' }]);
     } });
 
     /* ---------- el organillo ---------- */
@@ -475,8 +475,8 @@
       spots.push({ x: ox0 - 4, y: ob + 2, r: 18, h: 30, id: 'orgel', secret: true, use: (P) => {
         P.find('orgel'); orgel = 30 * 20; MC.sound?.sfx('coin');
         P.say(P.player.kind === 'nala'
-          ? [{ who: 'Orgelman', lang: 'nl', text: 'Een muntje? Nee? Geef dan maar een pootje.', tr: '¿Una monedita? ¿No? Entonces dame la patita.' }]
-          : [{ who: 'Orgelman', lang: 'nl', text: 'Een muntje voor het orgel? Dank je wel! Nu speelt hij harder.', tr: '¿Una monedita para el organillo? ¡Gracias! Ahora toca más fuerte.' }]);
+          ? [{ who: 'Orgelman', lang: 'nl', text: 'Een muntje? Nee? Geef dan maar een pootje.', en: "A coin? No? Then give me a paw.", es: '¿Una monedita? ¿No? Entonces dame la patita.' }]
+          : [{ who: 'Orgelman', lang: 'nl', text: 'Een muntje voor het orgel? Dank je wel! Nu speelt hij harder.', en: "A coin for the organ? Thank you! Now it plays louder.", es: '¿Una monedita para el organillo? ¡Gracias! Ahora toca más fuerte.' }]);
       } });
     }
 
@@ -501,7 +501,7 @@
     } });
     spots.push({ x: 330, y: CANAL.y0 - 8, r: 14, h: 14, id: 'eenden', secret: true, when: (P) => P.has('stroopwafel') || P.has('kaas'), use: (P) => {
       fed = 30 * 15; P.find('eenden'); MC.sound?.sfx('quack');
-      P.say([{ text: 'Les tiras unas migajas a los patos. Ahora te siguen por todo el canal, muy interesados en ti.' }]);
+      P.say([{ text: 'Les tiras unas migajas a los patos. Ahora te siguen por todo el canal, muy interesados en ti.', en: "You toss some crumbs to the ducks. Now they follow you along the whole canal, very interested in you." }]);
     } });
     // la lancha amarrada
     {
@@ -521,7 +521,7 @@
       px(gg, '#7A3E4E', X + 6, Y - 4, 6, 1); px(gg, '#2B2734', X + 11, Y - 7, 1, 3); px(gg, '#2B2734', X + 10, Y - 7, 3, 1);
       if (!P.reduce && P.t % 60 < 30) px(gg, 'rgba(255,255,255,0.45)', X + 1, Y + 1, 10, 1);
     } });
-    spots.push({ x: 420, y: CANAL.y0 - 8, r: 14, h: 14, id: 'fiets', secret: true, use: (P) => { P.find('fiets'); P.say([{ lang: 'nl', text: 'Een fiets in de gracht. In Nederland is dat bijna een monument.', tr: 'Una bici en el canal. En Países Bajos eso casi es un monumento.' }]); } });
+    spots.push({ x: 420, y: CANAL.y0 - 8, r: 14, h: 14, id: 'fiets', secret: true, use: (P) => { P.find('fiets'); P.say([{ lang: 'nl', text: 'Een fiets in de gracht. In Nederland is dat bijna een monument.', en: "A bike in the canal. In the Netherlands that is almost a monument.", es: 'Una bici en el canal. En Países Bajos eso casi es un monumento.' }]); } });
 
     /* ---------- diciembre: el árbol de Noruega ---------- */
     if (dec) {
@@ -548,7 +548,7 @@
         }
       } });
       solids.push({ cx: tx, cy: tb - 2, r: 8 });
-      spots.push({ x: tx, y: tb + 4, r: 16, h: 70, id: 'kerstboom', secret: true, use: (P) => { P.find('kerstboom'); P.say([{ lang: 'nl', text: 'De kerstboom komt elk jaar uit Noorwegen.', tr: 'El árbol de Navidad llega cada año desde Noruega.' }, { text: 'En diciembre, en Gouda bij Kaarslicht, apagan la luz eléctrica del Markt y lo prenden con velas.' }]); } });
+      spots.push({ x: tx, y: tb + 4, r: 16, h: 70, id: 'kerstboom', secret: true, use: (P) => { P.find('kerstboom'); P.say([{ lang: 'nl', text: 'De kerstboom komt elk jaar uit Noorwegen.', en: "The Christmas tree comes from Norway every year.", es: 'El árbol de Navidad llega cada año desde Noruega.' }, { text: 'En diciembre, en Gouda bij Kaarslicht, apagan la luz eléctrica del Markt y lo prenden con velas.', en: "In December, for Gouda bij Kaarslicht, the electric lights on the Markt go off and it is lit with candles." }]); } });
       for (let i = 0; i < 6; i++) candles.push({ x: tx - 14 + i * 5, y: tb + 6 });
     }
 
@@ -565,7 +565,7 @@
     spots.push({ x: pet.x, y: pet.y + 2, r: 15, h: 22, id: 'compa', secret: true, when: () => !pet.found, use: (P) => {
       pet.found = true; P.find('compa');
       P.follower = { x: pet.x, y: pet.y, dir: 'down', moving: false, step: 0, set: petSet };
-      P.say(mate === 'nala' ? [{ text: '¡Nala! Te mueve la cola y se viene contigo a dar la vuelta.' }] : [{ who: 'Milton', text: '¿Nala? ¿Cómo llegaste hasta Gouda? Ándale, vamos por un stroopwafel.' }]);
+      P.say(mate === 'nala' ? [{ text: '¡Nala! Te mueve la cola y se viene contigo a dar la vuelta.', en: "Nala! She wags her tail and comes along for the walk." }] : [{ who: 'Milton', text: '¿Nala? ¿Cómo llegaste hasta Gouda? Ándale, vamos por un stroopwafel.', en: "Nala? How did you make it all the way to Gouda? Come on, let us get a stroopwafel." }]);
     } });
     // Chapo dormido en la escalinata del ayuntamiento
     const chapo = { x: SH.x - 30, y: SH.base + 10 };
@@ -575,14 +575,14 @@
       gg.drawImage(f.c, Math.round(chapo.x - 11 - ox), Math.round(chapo.y - f.h + 1 - oy));
       if (!P.reduce) { const z = P.t % 90; if (z < 60) px(gg, '#6B6478', chapo.x - 13 - Math.floor(z / 30) - ox, chapo.y - 12 - Math.floor(z / 8) - oy, 3, 1); }
     } });
-    spots.push({ x: chapo.x, y: chapo.y + 2, r: 15, h: 16, id: 'chapo', secret: true, use: (P) => { P.find('chapo'); P.say([{ text: 'Chapo duerme en la escalinata del ayuntamiento. Muy oficial todo.' }]); } });
+    spots.push({ x: chapo.x, y: chapo.y + 2, r: 15, h: 16, id: 'chapo', secret: true, use: (P) => { P.find('chapo'); P.say([{ text: 'Chapo duerme en la escalinata del ayuntamiento. Muy oficial todo.', en: "Chapo sleeps on the steps of the city hall. Very official." }]); } });
     // el hámster en una ventana de arriba
     {
       const w = wins.find((q) => !q.lamp && q.y > TOP - 56 && q.y < TOP - 40 && q.x > 160 && q.x < 240);
       if (w) {
         w.at = 0.2;
         objects.push({ x0: w.x, x1: w.x + 10, y: TOP, h: 66, draw: (gg, P, ox, oy) => { gg.drawImage(MC.HAMSTER.c, w.x - 1 - ox, w.y + 4 - oy); gg.drawImage(MC.JAR.c, w.x + 4 - ox, w.y + 5 - oy); } });
-        spots.push({ x: w.x + 4, y: TOP + 6, r: 14, h: 66 - (w.y - (TOP - 66)), id: 'hamster', secret: true, use: (P) => { P.find('hamster'); P.say([{ text: 'En la ventana, el hámster abraza su frasco de chocolate. Hasta en Gouda, no comparte.' }]); } });
+        spots.push({ x: w.x + 4, y: TOP + 6, r: 14, h: 66 - (w.y - (TOP - 66)), id: 'hamster', secret: true, use: (P) => { P.find('hamster'); P.say([{ text: 'En la ventana, el hámster abraza su frasco de chocolate. Hasta en Gouda, no comparte.', en: "In the window, the hamster hugs its jar of chocolate spread. Even in Gouda, it does not share." }]); } });
       }
     }
     // palomas frente al ayuntamiento
@@ -663,7 +663,7 @@
     };
 
     return {
-      id: 'gouda', name: 'De Markt', place: 'Gouda, Países Bajos', city: 'Gouda',
+      id: 'gouda', name: 'De Markt', place: 'Gouda, Países Bajos', placeEn: 'Gouda, Netherlands', city: 'Gouda',
       tz: 'Europe/Amsterdam', lat: 52.0116, lon: 4.7105, W, H, edge: '#6E647A',
       spawn: { x: 280, y: H - 8, dir: 'up' }, ground, objects, solids, actors, spots,
       under, lights, update, music: { name: 'orgel', x: 493, y: 300, range: 300 }

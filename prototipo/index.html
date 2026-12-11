@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Milton Castañeda, un paseo</title>
+  <title>Milton Castañeda</title>
+  <meta name="description" content="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-es="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-en="Milton Castañeda's CV: application support, logs and incidents, cybersecurity.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <script src="idioma.js"></script>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1F1A2B">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +34,8 @@
 
     *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+    /* idioma: cada texto viene en par, se muestra el del idioma elegido */
+    html[data-ui="es"] [data-lang="en"], html[data-ui="en"] [data-lang="es"] { display: none !important; }
 
     body {
       margin: 0;
@@ -201,6 +208,25 @@
       box-shadow: 2px 2px 0 rgba(201, 168, 240, 0.35);
     }
 
+    /* Estudios */
+    #estudios .panel { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 1.25rem; }
+    #estudios h2 { font-size: 1.2rem; color: var(--muted); margin-bottom: 0.4rem; }
+
+    /* Certificaciones */
+    .creds { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 4px; }
+    .creds li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 1rem; align-items: center; background: rgba(238, 232, 245, 0.05); padding: 0.8rem 0.9rem; }
+    .creds b { display: block; font-family: var(--pixel); font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--ink); }
+    .creds .soft { display: block; font-size: 0.92rem; color: var(--soft); margin-top: 0.25rem; }
+    .badge { width: 40px; height: 40px; image-rendering: pixelated; shape-rendering: crispEdges; }
+    .cred-links { display: flex !important; flex-wrap: wrap; gap: 4px 12px; margin-top: 0.35rem; font-size: 0.92rem; }
+
+    /* Proyectos */
+    .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 1.2rem; }
+    .projects article { background: rgba(238, 232, 245, 0.05); padding: 0.9rem 1rem 1rem; }
+    .projects h3 { font-size: 1.45rem; line-height: 1.05; color: var(--ink); display: inline; margin-right: 0.4rem; }
+    .projects p { font-size: 0.95rem; line-height: 1.5; color: var(--soft); margin-top: 0.45rem; }
+    .tag-now { font-family: var(--pixel); font-size: 1rem; line-height: 1; color: var(--plum-solid); background: var(--amber); padding: 2px 6px 1px; vertical-align: 3px; }
+
     /* Fin del tramo */
     .end p { color: var(--soft); }
 
@@ -231,6 +257,11 @@
     .side .dot { width: 6px; height: 6px; background: var(--muted); flex: none; }
     .side a[aria-current="true"] .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
     .side .soon { opacity: 0.35; pointer-events: none; }
+    .side .game-link { margin-top: 6px; }
+    .side .game-link a { color: var(--amber); opacity: 0.9; }
+    .side .game-link a:hover, .side .game-link a[aria-current="true"] { color: var(--amber); opacity: 1; }
+    .side .pad { width: 13px; height: 10px; flex: none; image-rendering: pixelated; }
+    .lang b { font-family: var(--pixel); font-weight: 400; font-size: 1.05rem; line-height: 1; }
 
     /* Controles */
     .controls {
@@ -287,22 +318,33 @@
     #daynight[data-mode="day"] .m-auto, #daynight[data-mode="day"] .m-night { display: none; }
 
     /* La plaza caminable */
+    /* La plaza vive en un lienzo fijo detrás del CV; el scroll la va revelando */
     .plaza {
       position: relative;
-      z-index: 2;
-      height: max(540px, 100vh);
-      height: max(540px, 100dvh);
-      background: #2B2734;
-      overflow: hidden;
+      z-index: 3;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
     }
+    .plaza .pz-hud, .plaza .pz-start, .plaza .pz-card { opacity: var(--pz-ui, 0); }
+    .plaza .pz-start, .plaza .pz-dialog { pointer-events: auto; }
+    .plaza:not(.live) .pz-start { pointer-events: none; }
     #plaza-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       image-rendering: pixelated;
       cursor: pointer;
       touch-action: manipulation;
+      opacity: 0;
+      pointer-events: none;
     }
+    #plaza-canvas.live { pointer-events: auto; }
+    canvas.layer { transform-origin: 50% 70%; will-change: transform; }
     #plaza-canvas:focus { outline: none; }
     #plaza-canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
     .pz-hud {
@@ -349,14 +391,12 @@
     .pz-card {
       position: absolute;
       left: 50%;
-      top: 42%;
+      top: 40%;
       transform: translate(-50%, -50%);
       text-align: center;
-      opacity: 0;
-      transition: opacity 0.9s;
       pointer-events: none;
     }
-    .pz-card.show { opacity: 1; }
+    .plaza .pz-card { opacity: var(--pz-card, 0); }
     .pz-card p { margin: 0; }
     .pz-card-title { font-family: var(--pixel); font-size: clamp(3.2rem, 10vw, 6.4rem); line-height: 0.9; color: #FFF7E8; text-shadow: 0 5px 0 rgba(31, 26, 43, 0.55); }
     .pz-card-place { font-family: var(--pixel); font-size: clamp(1.3rem, 3vw, 1.9rem); color: #FFF7E8; text-shadow: 0 3px 0 rgba(31, 26, 43, 0.55); margin-top: 6px !important; }
@@ -381,8 +421,8 @@
     .contact-list li { color: var(--soft); }
     .contact-list b { font-family: var(--pixel); font-weight: 400; font-size: 1.2rem; color: var(--muted); display: inline-block; min-width: 5.5rem; }
 
-    .side, .map, #up, #down { transition: opacity 0.4s; }
-    .in-plaza .side, .in-plaza .map, .in-plaza #up, .in-plaza #down { opacity: 0; pointer-events: none; }
+    .side, .map, #up, #down { opacity: calc(1 - var(--pz, 0) * 1.6); }
+    .near-plaza .side, .near-plaza .map, .near-plaza #up, .near-plaza #down { pointer-events: none; }
 
     @media (max-width: 1040px) { .side { display: none; } }
     @media (max-width: 640px) {
@@ -392,6 +432,8 @@
       .pz-panel { padding: 6px 8px 5px; }
       .pz-hud { top: 10px; left: 10px; right: 10px; }
       .pz-start b { font-size: 1.3rem; }
+      .projects { grid-template-columns: 1fr; }
+      #estudios .panel { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) {
       .job .panel { grid-template-columns: 1fr; }
@@ -413,15 +455,18 @@
   <canvas class="layer" id="dark" aria-hidden="true"></canvas>
   <canvas class="layer" id="glow" aria-hidden="true"></canvas>
 
-  <nav class="side" aria-label="Secciones">
+  <nav class="side" data-es-aria="Secciones" data-en-aria="Sections" aria-label="Secciones">
     <ol>
-      <li><a href="#inicio"><span class="dot"></span>Inicio</a></li>
-      <li><a href="#quien-soy"><span class="dot"></span>Quién soy</a></li>
-      <li><a href="#experiencia"><span class="dot"></span>Experiencia</a></li>
-      <li><a class="soon" tabindex="-1"><span class="dot"></span>Estudios</a></li>
-      <li><a class="soon" tabindex="-1"><span class="dot"></span>Certificaciones</a></li>
-      <li><a class="soon" tabindex="-1"><span class="dot"></span>Proyectos</a></li>
-      <li><a class="soon" tabindex="-1"><span class="dot"></span>Contacto</a></li>
+      <li><a href="#inicio"><span class="dot"></span><span data-lang="es">Inicio</span><span data-lang="en">Home</span></a></li>
+      <li><a href="#quien-soy"><span class="dot"></span><span data-lang="es">Quién soy</span><span data-lang="en">About</span></a></li>
+      <li><a href="#experiencia"><span class="dot"></span><span data-lang="es">Experiencia</span><span data-lang="en">Experience</span></a></li>
+      <li><a href="#estudios"><span class="dot"></span><span data-lang="es">Estudios</span><span data-lang="en">Education</span></a></li>
+      <li><a href="#certificaciones"><span class="dot"></span><span data-lang="es">Certificaciones</span><span data-lang="en">Certifications</span></a></li>
+      <li><a href="#proyectos"><span class="dot"></span><span data-lang="es">Proyectos</span><span data-lang="en">Projects</span></a></li>
+      <li><a href="#fin"><span class="dot"></span><span data-lang="es">Contacto</span><span data-lang="en">Contact</span></a></li>
+      <li class="game-link"><a href="#plaza">
+        <svg class="pad" viewBox="0 0 9 7" aria-hidden="true"><path fill="currentColor" d="M1 1h7v1h1v4H8v1H6V6H3v1H1V6H0V2h1zm1 1v1H1v1h1v1h1V4h1V3H3V2zm4 1v1h1V3zm1 1v1h1V4z"/></svg>
+        <span data-lang="es">Juego:</span><span data-lang="en">Game:</span> <span data-city="gouda">Gouda</span><span data-city="jalisco" hidden>GDL</span></a></li>
     </ol>
   </nav>
 
@@ -430,33 +475,40 @@
       <div class="panel">
         <h1>Milton<br>Castañeda</h1>
         <ul class="tags">
-          <li>Soporte de aplicaciones</li>
-          <li>Logs e incidentes</li>
-          <li>Ciberseguridad</li>
+          <li><span data-lang="es">Soporte de aplicaciones</span><span data-lang="en">Application support</span></li>
+          <li><span data-lang="es">Logs e incidentes</span><span data-lang="en">Logs and incidents</span></li>
+          <li><span data-lang="es">Ciberseguridad</span><span data-lang="en">Cybersecurity</span></li>
         </ul>
-        <p class="lead">Leo logs, sigo incidentes hasta su causa y los explico para que alguien pueda decidir. Trabajo en Stefanini Group y estudio Ingeniería en Ciberseguridad en el ITESO.</p>
+        <p class="lead" data-lang="es">Leo logs, sigo incidentes hasta su causa y los explico para que alguien pueda decidir. Trabajo en Stefanini Group y estudio Ingeniería en Ciberseguridad en el ITESO.</p><p class="lead" data-lang="en">I read logs, follow incidents back to their cause and explain them so someone can make a call. I work at Stefanini Group and study Cybersecurity Engineering at ITESO.</p>
         <div class="links">
-          <a href="mailto:info@miltoncastaneda.com">Correo</a>
+          <a href="mailto:info@miltoncastaneda.com"><span data-lang="es">Correo</span><span data-lang="en">Email</span></a>
           <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a>
           <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a>
         </div>
-        <p class="hint"><span data-city="gouda">Hoy la calle amanece en Gouda.</span><span data-city="jalisco" hidden>Hoy la calle amanece en Jalisco.</span> Baja despacio: se va haciendo de noche contigo.</p>
+        <p class="hint" data-lang="es"><span data-city="gouda">Hoy la calle amanece en Gouda.</span><span data-city="jalisco" hidden>Hoy la calle amanece en Jalisco.</span> Baja despacio: se va haciendo de noche contigo, y hasta abajo hay una plaza que se camina.</p>
+        <p class="hint" data-lang="en"><span data-city="gouda">Today the street wakes up in Gouda.</span><span data-city="jalisco" hidden>Today the street wakes up in Guadalajara.</span> Scroll slowly: night falls as you go, and at the very bottom there is a square you can walk around.</p>
       </div>
     </section>
 
     <section class="card stop about" id="quien-soy">
       <div class="panel">
-        <h2>Quién soy</h2>
-        <p style="margin-top:1rem">Trabajo donde las cosas fallan: logs, incidentes y redes que hay que entender rápido y documentar bien.</p>
-        <p>Vengo del soporte de red en una institución financiera, automatizo con Python y Bash, y me muevo en Linux y Windows. Vivo en Guadalajara con Nala, Chapo y un hámster que tiene su propio frasco de chocolate. Por eso esta calle amanece un día en Jalisco, que es mi casa, y al siguiente en Gouda, porque estoy aprendiendo neerlandés.</p>
+        <h2 data-lang="es">Quién soy</h2><h2 data-lang="en">About me</h2>
+        <div data-lang="es">
+          <p style="margin-top:1rem">Trabajo donde las cosas fallan: logs, incidentes y redes que hay que entender rápido y documentar bien.</p>
+          <p>Vengo del soporte de red en una institución financiera, automatizo con Python y Bash, y me muevo en Linux y Windows. Vivo en Guadalajara con Nala, Chapo y un hámster que tiene su propio frasco de chocolate. Por eso esta calle amanece un día en Jalisco, que es mi casa, y al siguiente en Gouda, porque estoy aprendiendo neerlandés.</p>
+        </div>
+        <div data-lang="en">
+          <p style="margin-top:1rem">I work where things break: logs, incidents and networks that need to be understood fast and documented well.</p>
+          <p>I come from network support at a financial institution, I automate with Python and Bash, and I work across Linux and Windows. I live in Guadalajara with Nala, Chapo and a hamster that owns a jar of chocolate spread. That is why this street wakes up one day in Jalisco, my home, and the next in Gouda, because I am learning Dutch.</p>
+        </div>
       </div>
     </section>
 
     <section class="stop" id="experiencia" style="margin-bottom:44vh">
       <div class="chapter-title">
         <div class="panel">
-          <h2>Experiencia</h2>
-          <p>Tres paradas, cada una con su farol.</p>
+          <h2 data-lang="es">Experiencia</h2><h2 data-lang="en">Experience</h2>
+          <p data-lang="es">Tres paradas, cada una con su farol.</p><p data-lang="en">Three stops, each with its own lamp.</p>
         </div>
       </div>
 
@@ -478,9 +530,9 @@
           <div>
             <h3 class="role">Application Support Engineer</h3>
             <p class="focus">Log &amp; Incident Analysis</p>
-            <div class="meta"><span class="now-badge"><i></i>Ahora</span><span>Desde noviembre de 2026</span><span>Remoto</span></div>
+            <div class="meta"><span class="now-badge"><i></i><span data-lang="es">Ahora</span><span data-lang="en">Now</span></span><span data-lang="es">Desde noviembre de 2026</span><span data-lang="en">Since November 2026</span><span data-lang="es">Remoto</span><span data-lang="en">Remote</span></div>
             <p class="org">Stefanini Group</p>
-            <p class="desc">Soporte de aplicaciones con enfoque en <strong>análisis de logs e incidentes</strong>: encontrar qué pasó, por qué pasó y cómo evitar que se repita.</p>
+            <p class="desc" data-lang="es">Soporte de aplicaciones con enfoque en <strong>análisis de logs e incidentes</strong>: encontrar qué pasó, por qué pasó y cómo evitar que se repita.</p><p class="desc" data-lang="en">Application support focused on <strong>log and incident analysis</strong>: finding what happened, why it happened and how to keep it from happening again.</p>
           </div>
         </div>
       </article>
@@ -501,19 +553,25 @@
           </svg>
           <div>
             <h3 class="role">Network Support Intern</h3>
-            <p class="focus">Soporte de red y seguridad perimetral</p>
-            <div class="meta"><span>Nov 2025 a oct 2026</span><span>Guadalajara</span></div>
+            <p class="focus" data-lang="es">Soporte de red y seguridad perimetral</p><p class="focus" data-lang="en">Network support and perimeter security</p>
+            <div class="meta"><span data-lang="es">Nov 2025 a oct 2026</span><span data-lang="en">Nov 2025 to Oct 2026</span><span>Guadalajara</span></div>
             <p class="org">BANSI S.A.</p>
             <div class="stats">
-              <div><b>200+</b><span>equipos de red</span></div>
-              <div><b>6</b><span>sedes monitoreadas</span></div>
-              <div><b>100+</b><span>extensiones VoIP migradas</span></div>
+              <div><b>200+</b><span data-lang="es">equipos de red</span><span data-lang="en">network devices</span></div>
+              <div><b>6</b><span data-lang="es">sedes monitoreadas</span><span data-lang="en">monitored sites</span></div>
+              <div><b>100+</b><span data-lang="es">extensiones VoIP migradas</span><span data-lang="en">VoIP extensions migrated</span></div>
             </div>
-            <ul class="wins">
+            <ul class="wins" data-lang="es">
               <li>Una caída de red en cajeros automáticos, sin documentación y con prisa: <strong>encontré la causa, la corregí y validé todo</strong> de punta a punta.</li>
               <li>Migré más de 100 extensiones VoIP <strong>sin cortar el servicio</strong>, además de configurar switches y telefonía IP.</li>
               <li>Escribí scripts en Python y Bash para revisar logs, sacar respaldos e inventariar equipos, y así <strong>bajar el diagnóstico manual</strong>.</li>
               <li>Administré los puntos de acceso Extreme Networks, hice reportes de ISP y apoyé en el centro de datos.</li>
+            </ul>
+            <ul class="wins" data-lang="en">
+              <li>An ATM network outage, with no documentation and no time to spare: <strong>I found the cause, fixed it and validated everything</strong> end to end.</li>
+              <li>Migrated more than 100 VoIP extensions <strong>without a service outage</strong>, and configured switches and IP telephony.</li>
+              <li>Wrote Python and Bash scripts to review logs, take backups and inventory devices, <strong>cutting down manual diagnosis</strong>.</li>
+              <li>Managed the Extreme Networks access points, prepared ISP reports and supported the data center.</li>
             </ul>
           </div>
         </div>
@@ -535,22 +593,87 @@
           </svg>
           <div>
             <h3 class="role">Bilingual Customer Support</h3>
-            <p class="focus">Retención y ventas</p>
-            <div class="meta"><span>May a sep 2022</span><span>Guadalajara</span></div>
+            <p class="focus" data-lang="es">Retención y ventas</p><p class="focus" data-lang="en">Retention and sales</p>
+            <div class="meta"><span data-lang="es">May a sep 2022</span><span data-lang="en">May to Sep 2022</span><span>Guadalajara</span></div>
             <p class="org">TP (Teleperformance)</p>
-            <p class="desc">Atención telefónica en inglés a clientes de Estados Unidos: <strong>resolver a la primera</strong>, retener a quien se quería ir y vender lo que de verdad le servía. Ahí aprendí a explicar lo técnico con calma.</p>
+            <p class="desc" data-lang="es">Atención telefónica en inglés a clientes de Estados Unidos: <strong>resolver a la primera</strong>, retener a quien se quería ir y vender lo que de verdad le servía. Ahí aprendí a explicar lo técnico con calma.</p><p class="desc" data-lang="en">Phone support in English for customers in the United States: <strong>solving it on the first call</strong>, keeping customers who wanted to leave and selling what actually helped them. That is where I learned to explain technical things calmly.</p>
           </div>
         </div>
       </article>
     </section>
 
+    <section class="card stop" id="estudios" data-lamp>
+      <div class="panel">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="5" width="14" height="1" fill="#C9A8F0"/><rect x="3" y="4" width="10" height="1" fill="#C9A8F0"/><rect x="5" y="3" width="6" height="1" fill="#C9A8F0"/><rect x="7" y="2" width="2" height="1" fill="#C9A8F0"/>
+          <rect x="3" y="6" width="10" height="1" fill="#8A6FB8"/><rect x="5" y="7" width="6" height="1" fill="#8A6FB8"/>
+          <rect x="4" y="7" width="1" height="4" fill="#6E5180"/><rect x="11" y="7" width="1" height="4" fill="#6E5180"/><rect x="5" y="11" width="6" height="1" fill="#6E5180"/>
+          <rect x="13" y="6" width="1" height="5" fill="#F4C27A"/><rect x="12" y="11" width="3" height="2" fill="#F4C27A"/>
+        </svg>
+        <div>
+          <h2 data-lang="es">Estudios</h2><h2 data-lang="en">Education</h2>
+          <h3 class="role" data-lang="es">Ingeniería en Ciberseguridad</h3><h3 class="role" data-lang="en">B.Eng. in Cybersecurity</h3>
+          <div class="meta"><span data-lang="es">Ago 2023 a dic 2027</span><span data-lang="en">Aug 2023 to Dec 2027</span><span>Guadalajara</span></div>
+          <p class="org">ITESO, Universidad Jesuita de Guadalajara</p>
+          <p class="desc" data-lang="es">Promedio de 3.56 sobre 4 y beca académica. Redes empresariales con MPLS, BGP y VRF, Linux, criptografía, análisis forense y seguridad ofensiva y defensiva.</p><p class="desc" data-lang="en">GPA 3.56 out of 4 with an academic scholarship. Enterprise networking with MPLS, BGP and VRF, Linux, cryptography, forensics, and offensive and defensive security.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stop" id="certificaciones" data-lamp>
+      <div class="panel">
+        <h2 data-lang="es">Certificaciones</h2><h2 data-lang="en">Certifications</h2>
+        <ul class="creds">
+          <li>
+            <svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="6" fill="#3B3350"/><rect x="2" y="2" width="6" height="4" fill="#141019"/><rect x="3" y="3" width="1" height="1" fill="#8FD6A5"/><rect x="4" y="4" width="1" height="1" fill="#8FD6A5"/><rect x="3" y="5" width="1" height="1" fill="#8FD6A5"/><rect x="5" y="5" width="2" height="1" fill="#EEE8F5"/><rect x="3" y="8" width="4" height="1" fill="#3B3350"/></svg>
+            <div><b>eJPTv2</b><span class="soft" data-lang="es">INE Security, abril de 2026</span><span class="soft" data-lang="en">INE Security, April 2026</span></div>
+          </li>
+          <li>
+            <svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="1" width="6" height="1" fill="#E0727F"/><rect x="1" y="2" width="8" height="4" fill="#E0727F"/><rect x="2" y="6" width="6" height="1" fill="#E0727F"/><rect x="3" y="7" width="4" height="1" fill="#E0727F"/><rect x="4" y="8" width="2" height="1" fill="#E0727F"/><rect x="3" y="3" width="4" height="2" fill="#F6D9DD"/><rect x="4" y="2" width="2" height="1" fill="#F6D9DD"/></svg>
+            <div><b>Fortinet NSE 1 <span data-lang="es">y</span><span data-lang="en">and</span> NSE 2</b><span class="soft" data-lang="es">Fortinet, octubre de 2026</span><span class="soft" data-lang="en">Fortinet, October 2026</span>
+              <span class="cred-links"><a href="https://www.credly.com/earner/earned/badge/071974cd-3064-454a-a83f-d88bd78e6a74" target="_blank" rel="noopener"><span data-lang="es">Insignia NSE 1</span><span data-lang="en">NSE 1 badge</span></a><a href="https://www.credly.com/earner/earned/badge/539afbf9-ba85-4499-84f5-83f56f8d5177" target="_blank" rel="noopener"><span data-lang="es">Insignia NSE 2</span><span data-lang="en">NSE 2 badge</span></a></span></div>
+          </li>
+          <li>
+            <svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="3" y="1" width="4" height="1" fill="#F4C27A"/><rect x="2" y="2" width="6" height="4" fill="#F4C27A"/><rect x="3" y="6" width="4" height="1" fill="#F4C27A"/><rect x="4" y="3" width="2" height="2" fill="#B98A24"/><rect x="2" y="7" width="2" height="3" fill="#8A6FB8"/><rect x="6" y="7" width="2" height="3" fill="#8A6FB8"/></svg>
+            <div><b>ISC² Candidate</b><span class="soft" data-lang="es">ISC²</span><span class="soft" data-lang="en">ISC²</span></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card stop" id="proyectos" data-lamp>
+      <div class="panel">
+        <h2 data-lang="es">Proyectos</h2><h2 data-lang="en">Projects</h2>
+        <div class="projects">
+          <article>
+            <h3 data-lang="es">Cadena de custodia digital</h3><h3 data-lang="en">Digital chain of custody</h3>
+            <span class="tag-now" data-lang="es">En desarrollo</span><span class="tag-now" data-lang="en">In progress</span>
+            <p data-lang="es">Evidencia que no se puede alterar sin que se note: alertas de SIEM, verificación criptográfica y llaves en la nube.</p><p data-lang="en">Evidence that cannot be altered without anyone noticing: SIEM alerts, cryptographic integrity checks and cloud keys.</p>
+          </article>
+          <article>
+            <h3 data-lang="es">Servidores Linux endurecidos</h3><h3 data-lang="en">Hardened Linux servers</h3>
+            <p data-lang="es">Rocky Linux desde cero con SELinux y SSH por llaves, monitoreo con Wazuh, Zabbix y Grafana.</p><p data-lang="en">Rocky Linux from scratch with SELinux and key-based SSH, monitored with Wazuh, Zabbix and Grafana.</p>
+          </article>
+          <article>
+            <h3 data-lang="es">Laboratorio de pentesting</h3><h3 data-lang="en">Pentesting lab</h3>
+            <p data-lang="es">Red segmentada con DMZ: entrada por Drupalgeddon2, escalada por SUID y pivoteo con un proxy SOCKS.</p><p data-lang="en">A segmented network with a DMZ: in through Drupalgeddon2, privilege escalation via SUID and pivoting through a SOCKS proxy.</p>
+          </article>
+          <article>
+            <h3>Wazuh + Sysmon</h3>
+            <p data-lang="es">Detección de procesos en Windows, incluido el pleito con auditpol en sistemas que no están en inglés.</p><p data-lang="en">Process detection on Windows, including the fight with auditpol on systems that are not in English.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="card stop end" id="fin">
       <div class="panel">
-        <h2>Al final de la calle, la plaza</h2>
-        <p style="margin-top:1rem">Abajo está <span data-city="gouda">el Markt de Gouda, con su ayuntamiento</span><span data-city="jalisco" hidden>la glorieta de la Minerva, en Guadalajara</span>. Se camina: hay vecinos que platican, puestos y algunos secretos. La hora y el clima son los de allá, ahorita.</p>
-        <p>Si prefieres ir directo al grano:</p>
+        <h2 data-lang="es">Al final de la calle, la plaza</h2><h2 data-lang="en">At the end of the street, a square</h2>
+        <p style="margin-top:1rem" data-lang="es">Abajo está <span data-city="gouda">el Markt de Gouda, con su ayuntamiento</span><span data-city="jalisco" hidden>la glorieta de la Minerva, en Guadalajara</span>. Se camina: hay vecinos que platican, puestos y algunos secretos. La hora y el clima son los de allá, ahorita.</p>
+        <p style="margin-top:1rem" data-lang="en">Down below is <span data-city="gouda">the Markt in Gouda, with its city hall</span><span data-city="jalisco" hidden>the Minerva roundabout in Guadalajara</span>. You can walk around it: there are neighbors to talk to, food stalls and a few secrets. The time and the weather are the real ones over there, right now.</p>
+        <p data-lang="es">Si prefieres ir directo al grano:</p><p data-lang="en">If you would rather get straight to the point:</p>
         <ul class="contact-list">
-          <li><b>Correo</b> <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a></li>
+          <li><b><span data-lang="es">Correo</span><span data-lang="en">Email</span></b> <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a></li>
           <li><b>LinkedIn</b> <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">linkedin.com/in/4d494c4c45</a></li>
           <li><b>GitHub</b> <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">github.com/miltoncastaneda04</a></li>
         </ul>
@@ -558,16 +681,16 @@
     </section>
   </main>
 
-  <section class="plaza" id="plaza" aria-label="La plaza, para caminar">
-    <canvas id="plaza-canvas" tabindex="0" aria-label="Plaza en pixel. Flechas o WASD para caminar, Shift para correr, E para hablar con quien tengas cerca. Escape para salir."></canvas>
+  <canvas id="plaza-canvas" tabindex="0" data-es-aria="Plaza en pixel. Flechas o WASD para caminar, Shift para correr, E para hablar con quien tengas cerca. Escape para salir." data-en-aria="Pixel square. Arrows or WASD to walk, Shift to run, E to talk to whoever is nearby. Escape to leave." aria-label="Plaza en pixel"></canvas>
+  <section class="plaza" id="plaza" data-es-aria="La plaza, para caminar" data-en-aria="The square, to walk around" aria-label="La plaza, para caminar">
     <div class="pz-hud">
       <div class="pz-panel"><p class="pz-title"></p><p class="pz-info"></p></div>
       <div class="pz-panel pz-right"><p class="pz-found"></p><p class="pz-bag" hidden></p></div>
     </div>
     <div class="pz-card" aria-hidden="true"><p class="pz-card-title"></p><p class="pz-card-place"></p></div>
     <button class="pz-start" type="button">
-      <b>Caminar por la plaza</b>
-      <span>Flechas o WASD para caminar, E para hablar. En el celular, toca a dónde quieres ir.</span>
+      <b><span data-lang="es">Caminar por la plaza</span><span data-lang="en">Walk around the square</span></b>
+      <span class="how" data-lang="es">Flechas o WASD para caminar, E para hablar. En el celular, toca a dónde quieres ir.</span><span class="how" data-lang="en">Arrows or WASD to walk, E to talk. On a phone, tap where you want to go.</span>
     </button>
     <div class="pz-dialog" role="dialog" aria-live="polite" hidden>
       <p class="pz-who"></p>
@@ -577,12 +700,13 @@
     </div>
   </section>
 
-  <figure class="map" aria-label="Mapa: dónde está la calle hoy">
+  <figure class="map" data-es-aria="Mapa: dónde está la calle hoy" data-en-aria="Map: where the street is today" aria-label="Mapa">
     <canvas id="mapa" width="80" height="40" aria-hidden="true"></canvas>
-    <figcaption><span data-city="gouda">Gouda, Países Bajos</span><span data-city="jalisco" hidden>Guadalajara, Jalisco</span></figcaption>
+    <figcaption><span data-city="gouda"><span data-lang="es">Gouda, Países Bajos</span><span data-lang="en">Gouda, Netherlands</span></span><span data-city="jalisco" hidden>Guadalajara, Jalisco</span></figcaption>
   </figure>
 
   <div class="controls">
+    <button id="lang" class="lang" type="button" aria-label="Read in English"><b>EN</b></button>
     <button id="city" aria-label="Cambiar de ciudad" title="Cambiar de ciudad">
       <svg class="c-gouda" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v6H1V3h1V2h1V1h1zM3 5v4h3V5z"/></svg>
       <svg class="c-jalisco" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v5H4zM1 2h1v2h1v1H2V4H1zm6 0h1v2H7v1H6V4h1zM0 5h1v1h1v1h5V6h1V5h1v2H8v1H1V7H0zM2 8h5v1H2z"/></svg>
@@ -596,10 +720,10 @@
       <svg class="m-night" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H4v1H3v5h1v1h2v1H3V8H2V7H1V2h1V1h1z"/></svg>
       <svg class="m-day" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v2H4zM0 4h2v1H0zm7 0h2v1H7zM4 7h1v2H4zM3 2h3v1h1v3H6v1H3V6H2V3h1z"/></svg>
     </button>
-    <button id="up" aria-label="Parada anterior">
+    <button id="up" aria-label="Parada anterior" data-es-aria="Parada anterior" data-en-aria="Previous stop">
       <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 1h1v1h1v1h1v1h1v1H6v3H3V5H1V4h1V3h1V2h1z"/></svg>
     </button>
-    <button id="down" aria-label="Siguiente parada">
+    <button id="down" aria-label="Siguiente parada" data-es-aria="Siguiente parada" data-en-aria="Next stop">
       <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 1h3v3h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>
     </button>
   </div>

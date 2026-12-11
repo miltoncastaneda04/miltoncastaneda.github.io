@@ -196,7 +196,7 @@
       const x0 = C.x - aw / 2, b = 112;
       objects.push({ x0, x1: x0 + aw, y: b, h: ah, draw: (gg, P, ox, oy) => gg.drawImage(c, Math.round(x0 - ox), Math.round(b - ah + 1 - oy)) });
       for (const x of [6, 48, 90]) solids.push({ x: x0 + x - 1, y: b - 6, w: 10, h: 6 });
-      spots.push({ x: C.x, y: b + 6, r: 18, h: 40, id: 'arcos', secret: true, use: (P) => { P.find('arcos'); P.say([{ text: 'Los Arcos, sobre avenida Vallarta. Por décadas fueron la bienvenida a la ciudad para quien llegaba del poniente.' }]); } });
+      spots.push({ x: C.x, y: b + 6, r: 18, h: 40, id: 'arcos', secret: true, use: (P) => { P.find('arcos'); P.say([{ text: 'Los Arcos, sobre avenida Vallarta. Por décadas fueron la bienvenida a la ciudad para quien llegaba del poniente.', en: "Los Arcos, on Avenida Vallarta. For decades they welcomed anyone arriving in the city from the west." }]); } });
       // conos y letrero de la Vía bajo los arcos
       const cone = sprite(['.o.', '.w.', 'ooo', 'ooo'], { o: '#E8732E', w: '#F6F1E8' });
       for (const cx of [AV.x0 + 4, AV.x0 + 14, AV.x1 - 16, AV.x1 - 6]) objects.push({ x0: cx, x1: cx + 5, y: 136, h: 6, draw: (gg, P, ox, oy) => gg.drawImage(cone.c, cx - ox, 136 - 5 - oy) });
@@ -251,9 +251,9 @@
         fountainBoost = 90;
         MC.sound?.sfx('coin');
         P.find('deseo');
-        P.say([{ text: 'Echas una moneda a la fuente de la Minerva. Pediste algo, pero eso no se dice.' }]);
+        P.say([{ text: 'Echas una moneda a la fuente de la Minerva. Pediste algo, pero eso no se dice.', en: "You toss a coin into the Minerva fountain. You made a wish, but you are not supposed to say it." }]);
       } });
-      spots.push({ x: C.x - BASIN - 6, y: C.y, r: 12, h: 22, id: 'placa', use: (P) => P.say([{ text: 'En la base de la Minerva se lee: «Justicia, sabiduría y fortaleza custodian a esta leal ciudad».' }]) });
+      spots.push({ x: C.x - BASIN - 6, y: C.y, r: 12, h: 22, id: 'placa', use: (P) => P.say([{ text: 'En la base de la Minerva se lee: «Justicia, sabiduría y fortaleza custodian a esta leal ciudad».', en: "The base of the Minerva reads: “Justice, wisdom and strength guard this loyal city.”" }]) });
     }
     let fountainBoost = 0;
 
@@ -357,40 +357,40 @@
     };
 
     spots.push({ x: 362, y: 186, r: 16, h: 30, id: 'torta', secret: true, use: (P) => {
-      if (P.has('torta ahogada')) return P.say([{ who: 'Doña Licha', text: '¿Otra? Dale despacio, que el chile de árbol tiene memoria.' }]);
-      P.say([{ who: 'Doña Licha', text: '¿Bien ahogada o media? Aquí la salsa no se negocia, mijo.' },
-        { who: 'Doña Licha', text: 'Ahí te va: una torta ahogada en su birote salado. Si se te cae, no fue la torta, fuiste tú.' }], () => { P.give('torta ahogada'); P.find('torta'); });
+      if (P.has('torta ahogada')) return P.say([{ who: 'Doña Licha', text: '¿Otra? Dale despacio, que el chile de árbol tiene memoria.', en: "Another one? Take it slow, the chile de árbol remembers." }]);
+      P.say([{ who: 'Doña Licha', text: '¿Bien ahogada o media? Aquí la salsa no se negocia, mijo.', en: "Fully drowned or half? The salsa is not up for negotiation, mijo." },
+        { who: 'Doña Licha', text: 'Ahí te va: una torta ahogada en su birote salado. Si se te cae, no fue la torta, fuiste tú.', en: "Here you go: a torta ahogada on salty birote bread. If it falls apart, that was you, not the torta." }], () => { P.give('torta ahogada'); P.find('torta'); });
     } });
     spots.push({ x: 420, y: 190, r: 15, h: 30, id: 'birria', secret: true, use: (P) => {
-      if (P.has('consomé')) return P.say([{ who: 'Don Chuy', text: 'Si vuelves mañana temprano, te guardo de la maciza.' }]);
-      P.say([{ who: 'Don Chuy', text: 'Birria como la de mi abuelo. El consomé va por la casa, como debe ser.' }], () => { P.give('consomé'); P.find('birria'); });
+      if (P.has('consomé')) return P.say([{ who: 'Don Chuy', text: 'Si vuelves mañana temprano, te guardo de la maciza.', en: "Come back early tomorrow and I will save you the good cut." }]);
+      P.say([{ who: 'Don Chuy', text: 'Birria como la de mi abuelo. El consomé va por la casa, como debe ser.', en: "Birria like my grandfather made it. The consomé is on the house, as it should be." }], () => { P.give('consomé'); P.find('birria'); });
     } });
     spots.push({ x: 485, y: 314, r: 15, h: 28, id: 'jericalla', secret: true, use: (P) => {
-      if (P.has('jericalla')) return P.say([{ who: 'Doña Mago', text: 'Cuentan que la receta nació en un hospicio de aquí, hace muchos años. Yo nomás la sigo al pie de la letra.' }]);
-      P.say([{ who: 'Doña Mago', text: 'Jericallas de la casa. Se queman de arriba a propósito: es receta, no accidente.' }], () => { P.give('jericalla'); P.find('jericalla'); });
+      if (P.has('jericalla')) return P.say([{ who: 'Doña Mago', text: 'Cuentan que la receta nació en un hospicio de aquí, hace muchos años. Yo nomás la sigo al pie de la letra.', en: "They say the recipe was born in an orphanage here, many years ago. I just follow it to the letter." }]);
+      P.say([{ who: 'Doña Mago', text: 'Jericallas de la casa. Se queman de arriba a propósito: es receta, no accidente.', en: "House jericallas. The top is burnt on purpose: it is the recipe, not an accident." }], () => { P.give('jericalla'); P.find('jericalla'); });
     } });
 
     talker('periodico', 158, 143, { h: '#C8C2BC', s: '#C08A6C', c: '#7A5C9E', C: '#5E4580', d: '#3C3A4A', k: pz.K }, [
-      { who: 'Don Ramiro', text: 'Dicen que Milton encontró la falla de unos cajeros sin documentación y con prisa. Yo llevo veinte años buscando el control de la tele.' },
-      { who: 'Don Ramiro', text: 'Ahora trabaja leyendo logs en Stefanini. Yo nomás leo el periódico, pero con la misma cara de concentración.' }
+      { who: 'Don Ramiro', text: 'Dicen que Milton encontró la falla de unos cajeros sin documentación y con prisa. Yo llevo veinte años buscando el control de la tele.', en: "They say Milton found what took down a set of ATMs, with no documentation and no time. I have spent twenty years looking for the TV remote." },
+      { who: 'Don Ramiro', text: 'Ahora trabaja leyendo logs en Stefanini. Yo nomás leo el periódico, pero con la misma cara de concentración.', en: "Now he reads logs for a living at Stefanini. I just read the newspaper, with the same focused face." }
     ], { seated: true, extra: (gg, P, x, y) => { px(gg, '#F6F1E8', x - 5, y - 9, 10, 5); px(gg, '#B9B4C6', x - 4, y - 8, 8, 1); px(gg, '#B9B4C6', x - 4, y - 6, 6, 1); } });
 
     talker('bolero', 120, 168, { h: '#1F1C24', s: '#A8785C', c: '#3E7A7A', C: '#2E5E5E', d: '#2F2D3B', k: pz.K }, (P) => P.player.kind === 'nala'
-      ? [{ who: 'El bolero', text: '¿Bolea, perrita? Ah, no traes zapatos. Ni modo, siéntate de todos modos.' }]
-      : [{ who: 'El bolero', text: '¿Bolea, joven? Ah, traes tenis. Ni modo, siéntese de todos modos.' }], { idle: true, extra: (gg, P, x, y) => { px(gg, '#6B4A33', x + 5, y - 4, 6, 4); px(gg, '#2B2734', x + 6, y - 6, 4, 2); } });
+      ? [{ who: { es: 'El bolero', en: 'Shoeshiner' }, text: '¿Bolea, perrita? Ah, no traes zapatos. Ni modo, siéntate de todos modos.', en: "Shoeshine, little dog? Oh, no shoes. Oh well, have a seat anyway." }]
+      : [{ who: { es: 'El bolero', en: 'Shoeshiner' }, text: '¿Bolea, joven? Ah, traes tenis. Ni modo, siéntese de todos modos.', en: "Shoeshine, young man? Oh, sneakers. Oh well, have a seat anyway." }], { idle: true, extra: (gg, P, x, y) => { px(gg, '#6B4A33', x + 5, y - 4, 6, 4); px(gg, '#2B2734', x + 6, y - 6, 4, 2); } });
 
     talker('turista', 470, 200, { h: '#E8C987', s: '#F2C9B0', c: '#F2B33D', C: '#CF9420', d: '#5A7A9E', k: pz.K }, [
-      { who: 'Turista', lang: 'en', text: 'I came for the tequila. I stayed for the tortas ahogadas. My mouth is still on fire. Ten out of ten.', tr: 'Vine por el tequila y me quedé por las tortas ahogadas. Todavía me arde la boca. Diez de diez.' }
+      { who: { es: 'Turista', en: 'Tourist' }, lang: 'en', text: 'I came for the tequila. I stayed for the tortas ahogadas. My mouth is still on fire. Ten out of ten.', es: 'Vine por el tequila y me quedé por las tortas ahogadas. Todavía me arde la boca. Diez de diez.' }
     ], { dir: 'left', extra: (gg, P, x, y) => { px(gg, '#2B2734', x - 6, y - 14, 4, 3); px(gg, '#9FB0CA', x - 5, y - 13, 1, 1); } });
 
     talker('corredor', 200, 205, { h: '#2A1E1A', s: '#C99474', c: '#3EA8B0', C: '#2E858C', d: '#2F2D3B', k: pz.K }, [
-      { who: 'Corredor', text: 'La Vía de verdad es los domingos. Aquí en la plaza la ensayamos diario.' },
-      { who: 'Corredor', text: 'Espera al semáforo. Cuando salga el monito verde, cruzas: aquí las bicis sí se paran.' }
+      { who: { es: 'Corredor', en: 'Runner' }, text: 'La Vía de verdad es los domingos. Aquí en la plaza la ensayamos diario.', en: "The real Vía RecreActiva is on Sundays. Here in the square we rehearse every day." },
+      { who: { es: 'Corredor', en: 'Runner' }, text: 'Espera al semáforo. Cuando salga el monito verde, cruzas: aquí las bicis sí se paran.', en: "Wait for the light. When the little green man shows up, you cross: here the bikes actually stop." }
     ], { dir: 'right', idle: true });
 
     talker('dona', 250, 312, { h: '#5A5A60', s: '#D6A585', c: '#7DB54A', C: '#5E9A3E', d: '#3C3A4A', k: pz.K }, (P) => P.player.kind === 'nala'
-      ? [{ who: 'Doña Cuca', text: '¡Nala! ¿Y tu dueño? Seguro anda leyendo logs.' }]
-      : [{ who: 'Doña Cuca', text: 'Ese muchacho saca a Nala y a Chapo diario. Chapo nomás llega a un farol y se acuesta.' }],
+      ? [{ who: 'Doña Cuca', text: '¡Nala! ¿Y tu dueño? Seguro anda leyendo logs.', en: "Nala! Where is your owner? Reading logs, I bet." }]
+      : [{ who: 'Doña Cuca', text: 'Ese muchacho saca a Nala y a Chapo diario. Chapo nomás llega a un farol y se acuesta.', en: "That young man walks Nala and Chapo every day. Chapo just gets to a lamp post and lies down." }],
     { extra: (gg, P, x, y) => { if (dec) { px(gg, '#4F8A3E', x + 4, y - 10, 4, 2); px(gg, '#C9302C', x + 4, y - 12, 4, 2); px(gg, '#F2C14E', x + 5, y - 12, 1, 1); } } });
 
     /* ---------- el trío de mariachis ---------- */
@@ -423,8 +423,8 @@
     spots.push({ x: trio.x, y: trio.y + 4, r: 18, h: 28, id: 'serenata', secret: true, use: (P) => {
       P.find('serenata');
       P.say(P.player.kind === 'nala'
-        ? [{ who: 'Trío Los del Farol', text: '¿Y esta perrita tan bonita? Ándele, una para usted también.' }]
-        : [{ who: 'Trío Los del Farol', text: '¿Una de despecho o una para bailar? Para el que lee logs, la que guste, joven.' }], () => { serenata = 30 * 20; MC.sound?.sfx('grito'); });
+        ? [{ who: 'Trío Los del Farol', text: '¿Y esta perrita tan bonita? Ándele, una para usted también.', en: "And who is this pretty little dog? Come on, one for you too." }]
+        : [{ who: 'Trío Los del Farol', text: '¿Una de despecho o una para bailar? Para el que lee logs, la que guste, joven.', en: "A heartbreak song or one to dance to? For the one who reads logs, whatever you like, joven." }], () => { serenata = 30 * 20; MC.sound?.sfx('grito'); });
     } });
 
     /* ---------- diciembre: posada, piñata y luces ---------- */
@@ -436,11 +436,11 @@
         gg.drawImage(s.c, Math.round(222 - s.w / 2 - ox), Math.round(318 - s.h + 1 - oy));
       } });
       spots.push({ x: 210, y: 312, r: 16, h: 40, id: 'pinata', secret: true, use: (P) => {
-        if (pinata.burst) return P.say([{ who: 'Niño', text: '¡Ya la rompiste! Ahora a recoger dulces, ándale.' }]);
+        if (pinata.burst) return P.say([{ who: { es: 'Niño', en: 'Kid' }, text: '¡Ya la rompiste! Ahora a recoger dulces, ándale.', en: "You already broke it! Now go pick up the candy." }]);
         pinata.hits++; pinata.swing = 20;
         MC.sound?.sfx('hit');
-        if (pinata.hits < 3) P.say([{ who: 'Niño', text: pinata.hits === 1 ? '¡Dale, dale, dale! No pierdas el tino.' : '¡Otra vez! Ya mero.' }]);
-        else { pinata.burst = 1; P.find('pinata'); MC.sound?.sfx('found'); P.say([{ who: 'Niño', text: '¡La rompiste! Llueven cacahuates, mandarinas y colación.' }]); }
+        if (pinata.hits < 3) P.say([{ who: { es: 'Niño', en: 'Kid' }, text: pinata.hits === 1 ? '¡Dale, dale, dale! No pierdas el tino.' : '¡Otra vez! Ya mero.', en: pinata.hits === 1 ? 'Hit it, hit it, hit it! Keep your aim.' : 'Again! Almost there.' }]);
+        else { pinata.burst = 1; P.find('pinata'); MC.sound?.sfx('found'); P.say([{ who: { es: 'Niño', en: 'Kid' }, text: '¡La rompiste! Llueven cacahuates, mandarinas y colación.', en: "You broke it! It is raining peanuts, tangerines and colación candy." }]); }
       } });
     }
 
@@ -456,7 +456,7 @@
     spots.push({ x: pet.x, y: pet.y + 2, r: 15, h: 22, id: 'compa', secret: true, when: () => !pet.found, use: (P) => {
       pet.found = true; P.find('compa');
       P.follower = { x: pet.x, y: pet.y, dir: 'down', moving: false, step: 0, set: mate === 'nala' ? MC.NALA4 : MC.MILTON };
-      P.say(mate === 'nala' ? [{ text: '¡Nala! Te mueve la cola y se viene contigo.' }] : [{ who: 'Milton', text: '¿Nala? ¿Cómo te saliste? Ándale, vamos a dar la vuelta.' }]);
+      P.say(mate === 'nala' ? [{ text: '¡Nala! Te mueve la cola y se viene contigo.', en: "Nala! She wags her tail and comes along with you." }] : [{ who: 'Milton', text: '¿Nala? ¿Cómo te saliste? Ándale, vamos a dar la vuelta.', en: "Nala? How did you get out? Come on, let us go for a walk." }]);
     } });
 
     // Chapo dormido bajo una palmera del camellón
@@ -467,7 +467,7 @@
       gg.drawImage(f.c, Math.round(chapo.x - 11 - ox), Math.round(chapo.y - f.h + 1 - oy));
       if (!P.reduce) { const z = P.t % 90; if (z < 60) px(gg, '#6B6478', chapo.x - 13 - Math.floor(z / 30) - ox, chapo.y - 12 - Math.floor(z / 8) - oy, 3, 1); }
     } });
-    spots.push({ x: chapo.x, y: chapo.y + 2, r: 16, h: 16, id: 'chapo', secret: true, use: (P) => { P.find('chapo'); P.say([{ text: 'Chapo duerme a la sombra de la palmera. Abre un ojo, te ve y lo vuelve a cerrar.' }]); } });
+    spots.push({ x: chapo.x, y: chapo.y + 2, r: 16, h: 16, id: 'chapo', secret: true, use: (P) => { P.find('chapo'); P.say([{ text: 'Chapo duerme a la sombra de la palmera. Abre un ojo, te ve y lo vuelve a cerrar.', en: "Chapo sleeps in the shade of the palm tree. He opens one eye, sees you and closes it again." }]); } });
 
     // el hámster en una ventana de la hilera de abajo, con su frasco
     {
@@ -476,7 +476,7 @@
       if (w) {
         w.at = 0.2;
         objects.push({ x0: w.x, x1: w.x + 10, y: 418, h: 66, draw: (gg, P, ox, oy) => { gg.drawImage(MC.HAMSTER.c, w.x - 1 - ox, w.y + 5 - oy); gg.drawImage(MC.JAR.c, w.x + 4 - ox, w.y + 6 - oy); } });
-        spots.push({ x: w.x + 4, y: 422, r: 14, h: 30, id: 'hamster', secret: true, use: (P) => { P.find('hamster'); P.say([{ text: 'En la ventana, el hámster abraza su frasco de chocolate. No te piensa compartir.' }]); } });
+        spots.push({ x: w.x + 4, y: 422, r: 14, h: 30, id: 'hamster', secret: true, use: (P) => { P.find('hamster'); P.say([{ text: 'En la ventana, el hámster abraza su frasco de chocolate. No te piensa compartir.', en: "In the window, the hamster hugs its jar of chocolate spread. It has no plans to share." }]); } });
       }
     }
 
@@ -683,7 +683,7 @@
     };
 
     return {
-      id: 'jalisco', name: 'La Minerva', place: 'Guadalajara, Jalisco', city: 'Guadalajara',
+      id: 'jalisco', name: 'La Minerva', place: 'Guadalajara, Jalisco', placeEn: 'Guadalajara, Jalisco', city: 'Guadalajara',
       tz: 'America/Mexico_City', lat: 20.674, lon: -103.387, W, H, edge: '#B8A08C',
       spawn: { x: C.x, y: H - 8, dir: 'up' }, ground, objects, solids, actors, spots,
       under, over, lights, update, music: { name: 'mariachi', x: trio.x, y: trio.y, range: 300 }
