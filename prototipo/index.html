@@ -68,7 +68,7 @@
       z-index: 2;
       width: min(660px, calc(100vw - 32px));
       margin: 0 auto;
-      padding: 20vh 0 24vh;
+      padding: 20vh 0 60vh;
       pointer-events: none;
     }
 
@@ -287,7 +287,12 @@
     }
     .controls button:hover, .controls button:focus-visible { opacity: 1; color: var(--amber); }
     .controls svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
-    #daynight { margin-bottom: 8px; }
+    .msheet-tools button {
+      width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0;
+      background: rgba(238, 232, 245, 0.07); color: var(--soft); cursor: pointer;
+    }
+    .msheet-tools svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
+    .controls #daynight { margin-bottom: 8px; }
     #sound[aria-pressed="true"] .s-off, #sound[aria-pressed="false"] .s-on { display: none; }
     #sound[aria-pressed="true"] { color: var(--amber); opacity: 1; }
     #city[data-current="gouda"] .c-jalisco, #city[data-current="jalisco"] .c-gouda { display: none; }
@@ -441,6 +446,184 @@
       .stats b { font-size: 2.1rem; }
       h3 { font-size: 1.75rem; }
     }
+    /* capas de la calle: se deslizan entre pixeles y la plaza las acerca */
+    canvas.layer { top: 0; left: 0; transform: var(--pz-t, translateY(0)) translateY(var(--sub, 0px)); }
+
+    /* menú del celular */
+    .mbar, .msheet { display: none; }
+    .pz-touch, .pz-stick, .pz-act, .pz-back { display: none; }
+    .touch-only { display: none; }
+    @media (pointer: coarse) {
+      .touch-only { display: inline; }
+      .mouse-only { display: none !important; }
+      .plaza.live .pz-touch, .plaza.live .pz-act, .plaza.live .pz-back { display: block; }
+      .plaza .pz-stick { display: block; }
+      .pz-next { display: none; }
+    }
+
+    @media (max-width: 700px) {
+      body { font-size: 15.5px; }
+      main { width: calc(100vw - 56px); }
+      .card { margin-bottom: 34vh; }
+      .panel { padding: 1.3rem 1.15rem 1.2rem; }
+      h1 { font-size: 2.9rem; }
+      h2 { font-size: 2rem; }
+      h3 { font-size: 1.5rem; }
+      .lead { font-size: 1.02rem; }
+      .tags li { font-size: 1rem; }
+      .links a { font-size: 1.1rem; padding: 7px 10px 5px; }
+      .icon { width: 36px; height: 36px; }
+      .focus { font-size: 1.15rem; }
+      .meta { font-size: 1.05rem; }
+      .stats { gap: 3px; }
+      .stats div { padding: 0.55rem 0.5rem 0.5rem; }
+      .stats b { font-size: 1.75rem; }
+      .stats span { font-size: 0.76rem; }
+      .creds li { grid-template-columns: 30px minmax(0, 1fr); gap: 0 0.75rem; padding: 0.7rem; }
+      .badge { width: 30px; height: 30px; }
+      .creds b { font-size: 1.35rem; }
+      .projects article { padding: 0.8rem 0.85rem 0.85rem; }
+      .projects h3 { font-size: 1.25rem; }
+      .chapter-title p { font-size: 0.88rem; }
+      .controls, .side { display: none !important; }
+
+      .mbar {
+        display: block;
+        position: fixed;
+        z-index: 6;
+        left: 50%;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        opacity: calc(1 - var(--pz, 0) * 2.4);
+      }
+      .near-plaza .mbar, .near-plaza .msheet { pointer-events: none; }
+      .mbar-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        padding: 9px 13px 8px;
+        background: var(--plum);
+        color: var(--ink);
+        clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+        cursor: pointer;
+      }
+      .mbar-dots { display: flex; gap: 5px; align-items: center; }
+      .mbar-dots i { width: 6px; height: 6px; background: var(--muted); opacity: 0.6; transition: background 0.3s, opacity 0.3s, box-shadow 0.3s; }
+      .mbar-dots i.on { background: var(--amber); opacity: 1; box-shadow: 0 0 6px var(--amber); }
+      .mbar-dots i.pad { width: 10px; background: var(--amber); opacity: 0.45; }
+      .mbar-dots i.pad.on { opacity: 1; }
+      .mbar-name { font-family: var(--pixel); font-size: 1.05rem; line-height: 1; color: var(--soft); max-width: 9.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; }
+      .mbar-name svg { display: none; }
+
+      .msheet {
+        display: block;
+        position: fixed;
+        z-index: 6;
+        left: 50%;
+        bottom: calc(58px + env(safe-area-inset-bottom));
+        width: min(330px, calc(100vw - 24px));
+        padding: 10px;
+        background: #1F1A2B;
+        clip-path: var(--cut);
+        transform: translate(-50%, 14px);
+        opacity: 0;
+        transition: transform 0.22s ease-out, opacity 0.22s ease-out;
+      }
+      .msheet.open { transform: translate(-50%, 0); opacity: 1; }
+      .msheet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+      .msheet-list button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        padding: 9px 10px 7px;
+        background: rgba(238, 232, 245, 0.04);
+        color: var(--soft);
+        font-family: var(--pixel);
+        font-size: 1.25rem;
+        line-height: 1;
+        text-align: left;
+        cursor: pointer;
+      }
+      .msheet-list .dot { width: 6px; height: 6px; background: var(--muted); flex: none; }
+      .msheet-list .on button { color: var(--ink); background: rgba(238, 232, 245, 0.09); }
+      .msheet-list .on .dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+      .msheet-list .game button { color: var(--amber); margin-top: 4px; }
+      .msheet-list .pad { width: 13px; height: 10px; flex: none; }
+      .msheet-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 10px; }
+      .msheet-tools { display: flex; gap: 4px; }
+      .msheet .map { position: static; opacity: 1; padding: 0; background: none; clip-path: none; pointer-events: none; }
+      .msheet .map canvas { width: 80px; height: 40px; }
+      .msheet .map figcaption { font-size: 0.8rem; }
+
+      /* la plaza en el celular */
+      .pz-dialog { top: 62px; bottom: auto; padding: 12px 14px 12px; width: calc(100% - 20px); }
+      .pz-text { font-size: 0.98rem; line-height: 1.45; }
+      .pz-tr { font-size: 0.88rem; }
+      .pz-who { font-size: 1.2rem; }
+      .pz-start { bottom: 24%; }
+    }
+
+    /* joystick: aparece donde pones el dedo */
+    .pz-touch { position: absolute; left: 0; top: 16%; bottom: 0; width: 58%; touch-action: none; z-index: 1; }
+    .pz-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 2; }
+    .pz-stick.on { opacity: 1; }
+    .pz-stick::before {
+      content: '';
+      position: absolute;
+      width: 96px; height: 96px; left: -48px; top: -48px;
+      background: rgba(31, 26, 43, 0.42);
+      box-shadow: inset 0 0 0 3px rgba(238, 232, 245, 0.22);
+      clip-path: polygon(0 24px, 8px 24px, 8px 8px, 24px 8px, 24px 0, calc(100% - 24px) 0, calc(100% - 24px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 24px, 100% 24px, 100% calc(100% - 24px), calc(100% - 8px) calc(100% - 24px), calc(100% - 8px) calc(100% - 8px), calc(100% - 24px) calc(100% - 8px), calc(100% - 24px) 100%, 24px 100%, 24px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 24px), 0 calc(100% - 24px));
+    }
+    .pz-stick i {
+      position: absolute;
+      width: 42px; height: 42px; left: -21px; top: -21px;
+      margin: 0;
+      background: var(--lilac);
+      box-shadow: inset 0 -4px 0 rgba(31, 26, 43, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+    }
+    .pz-act {
+      position: absolute;
+      z-index: 2;
+      right: 18px;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      width: 78px; height: 78px;
+      border: 0;
+      background: var(--plum);
+      color: var(--amber);
+      font-family: var(--pixel);
+      font-size: 1.25rem;
+      line-height: 1;
+      clip-path: var(--cut);
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25);
+      pointer-events: auto;
+      transition: opacity 0.2s;
+    }
+    .pz-act.dim { opacity: 0.45; }
+    .pz-act:active { transform: translateY(2px); }
+    .pz-back {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      border: 0;
+      padding: 7px 10px 5px;
+      background: var(--plum);
+      color: var(--soft);
+      font-family: var(--pixel);
+      font-size: 1.05rem;
+      line-height: 1;
+      pointer-events: auto;
+      opacity: var(--pz-ui, 0);
+    }
+    .pz-back svg { width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+    @media (max-width: 420px) { .pz-back { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); left: auto; right: 22px; transform: none; } }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -687,10 +870,13 @@
       <div class="pz-panel"><p class="pz-title"></p><p class="pz-info"></p></div>
       <div class="pz-panel pz-right"><p class="pz-found"></p><p class="pz-bag" hidden></p></div>
     </div>
+    <div class="pz-touch" aria-hidden="true"></div>
+    <div class="pz-stick" aria-hidden="true"><i></i></div>
     <div class="pz-card" aria-hidden="true"><p class="pz-card-title"></p><p class="pz-card-place"></p></div>
     <button class="pz-start" type="button">
       <b><span data-lang="es">Caminar por la plaza</span><span data-lang="en">Walk around the square</span></b>
-      <span class="how" data-lang="es">Flechas o WASD para caminar, E para hablar. En el celular, toca a dónde quieres ir.</span><span class="how" data-lang="en">Arrows or WASD to walk, E to talk. On a phone, tap where you want to go.</span>
+      <span class="how mouse-only" data-lang="es">Flechas o WASD para caminar, Shift para correr y E para hablar.</span><span class="how mouse-only" data-lang="en">Arrows or WASD to walk, Shift to run and E to talk.</span>
+    <span class="how touch-only" data-lang="es">Pon el dedo a la izquierda para caminar y toca Hablar cerca de alguien.</span><span class="how touch-only" data-lang="en">Put a finger on the left to walk, and tap Talk next to someone.</span>
     </button>
     <div class="pz-dialog" role="dialog" aria-live="polite" hidden>
       <p class="pz-who"></p>
@@ -698,6 +884,8 @@
       <p class="pz-tr"></p>
       <span class="pz-next" aria-hidden="true">E</span>
     </div>
+    <button class="pz-act dim" type="button">Hablar</button>
+    <button class="pz-back" type="button" data-es-aria="Volver al CV" data-en-aria="Back to the CV" aria-label="Volver al CV"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 1h1v1h1v1h1v1h1v1H6v3H3V5H1V4h1V3h1V2h1z"/></svg>CV</button>
   </section>
 
   <figure class="map" data-es-aria="Mapa: dónde está la calle hoy" data-en-aria="Map: where the street is today" aria-label="Mapa">
@@ -738,5 +926,6 @@
   <script src="plaza-gouda.js"></script>
   <script src="sonido.js"></script>
   <script src="plaza.js"></script>
+  <script src="movil.js"></script>
 </body>
 </html>

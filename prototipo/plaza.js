@@ -15,8 +15,10 @@
   const ui = {
     title: $('.pz-title'), info: $('.pz-info'), found: $('.pz-found'), bag: $('.pz-bag'),
     start: $('.pz-start'), dialog: $('.pz-dialog'), who: $('.pz-who'), text: $('.pz-text'), tr: $('.pz-tr'),
-    card: $('.pz-card'), cardTitle: $('.pz-card-title'), cardPlace: $('.pz-card-place')
+    card: $('.pz-card'), cardTitle: $('.pz-card-title'), cardPlace: $('.pz-card-place'),
+    touch: $('.pz-touch'), stick: $('.pz-stick'), knob: $('.pz-stick i'), act: $('.pz-act'), back: $('.pz-back')
   };
+  const coarse = matchMedia('(pointer: coarse)');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const params = new URLSearchParams(location.search);
 
@@ -301,8 +303,67 @@
   ui.start.addEventListener('click', activate);
   ui.dialog.addEventListener('click', () => { advance(); if (P.ready) cv.focus({ preventScroll: true }); });
 
-  cv.addEventListener('pointerdown', (e) => {
+  /* ---------- en el celular: joystick donde pones el dedo, botón de hablar y de volver ---------- */
+
+  P.stick = null;
+  const STICK_R = 42;
+  let stickId = null, stickO = null;
+  ui.touch.addEventListener('pointerdown', (e) => {
     if (!P.ready) return;
+    e.preventDefault();
+    activate();
+    stickId = e.pointerId;
+    try { ui.touch.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
+    const r = section.getBoundingClientRect();
+    stickO = { x: e.clientX - r.left, y: e.clientY - r.top };
+    ui.stick.style.transform = `translate(${stickO.x}px, ${stickO.y}px)`;
+    ui.knob.style.transform = 'translate(0px, 0px)';
+    ui.stick.classList.add('on');
+    P.stick = { x: 0, y: 0, m: 0 };
+    P.target = null;
+  });
+  ui.touch.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== stickId || !stickO) return;
+    const r = section.getBoundingClientRect();
+    let dx = e.clientX - r.left - stickO.x, dy = e.clientY - r.top - stickO.y;
+    const d = Math.hypot(dx, dy);
+    if (d > STICK_R) { dx = dx / d * STICK_R; dy = dy / d * STICK_R; }
+    ui.knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    const m = Math.min(1, d / STICK_R);
+    P.stick = m < 0.18 ? { x: 0, y: 0, m: 0 } : { x: dx / STICK_R, y: dy / STICK_R, m };
+  });
+  const stickUp = (e) => {
+    if (e.pointerId !== stickId) return;
+    stickId = null; stickO = null; P.stick = null;
+    ui.stick.classList.remove('on');
+  };
+  ui.touch.addEventListener('pointerup', stickUp);
+  ui.touch.addEventListener('pointercancel', stickUp);
+  ui.act.addEventListener('click', () => { activate(); if (P.dialog) advance(); else interact(); });
+  ui.back.addEventListener('click', () => { if (document.activeElement === cv) cv.blur(); MC.goTo && MC.goTo('#fin'); });
+  let actState = '';
+  function actLabel() {
+    const near = !P.dialog && P.map && nearestSpot();
+    const st = P.dialog ? 'next' : near ? 'talk' : 'idle';
+    if (st === actState && ui.act.dataset.lang === MC.lang) return;
+    actState = st; ui.act.dataset.lang = MC.lang;
+    ui.act.textContent = st === 'next' ? T('Seguir', 'Next') : T('Hablar', 'Talk');
+    ui.act.classList.toggle('dim', st === 'idle');
+  }
+
+  // en pantallas táctiles, tocar a alguien te lleva con él; tocar cerca con diálogo abierto lo avanza
+  cv.addEventListener('click', (e) => {
+    if (!P.ready || !coarse.matches) return;
+    activate();
+    const r = cv.getBoundingClientRect();
+    const wx = P.cam.x + (e.clientX - r.left) / PX / P.zoom, wy = P.cam.y + (e.clientY - r.top) / PX / P.zoom;
+    if (P.dialog) { advance(); return; }
+    const spot = P.map.spots.find((q) => (!q.when || q.when(P)) && Math.hypot(q.x - wx, q.y - wy) < (q.r || 14) + 6);
+    if (spot) P.target = { x: spot.x, y: spot.y, spot, stuck: 0 };
+  });
+
+  cv.addEventListener('pointerdown', (e) => {
+    if (!P.ready || e.pointerType === 'touch') return;
     activate();
     const r = cv.getBoundingClientRect();
     const wx = P.cam.x + (e.clientX - r.left) / PX / P.zoom, wy = P.cam.y + (e.clientY - r.top) / PX / P.zoom;
@@ -337,6 +398,7 @@
       if (P.keys.ArrowDown || P.keys.KeyS) dy += 1;
       if (P.keys.ArrowLeft || P.keys.KeyA) dx -= 1;
       if (P.keys.ArrowRight || P.keys.KeyD) dx += 1;
+      if (P.stick && P.stick.m > 0) { dx = P.stick.x; dy = P.stick.y; P.target = null; }
       if (!dx && !dy && P.target) {
         const tx = P.target.x - p.x, ty = P.target.y - p.y, d = Math.hypot(tx, ty);
         const reach = P.target.spot ? (P.target.spot.r || 14) - 3 : 1.5;
@@ -352,7 +414,12 @@
     const run = P.keys.ShiftLeft || P.keys.ShiftRight;
     const sp = (run ? RUN : WALK) * (p.kind === 'nala' ? 1.08 : 1);
     let wx = 0, wy = 0;
-    if (dx || dy) { const len = Math.hypot(dx, dy); wx = dx / len * sp; wy = dy / len * sp; }
+    if (dx || dy) {
+      const len = Math.hypot(dx, dy);
+      // con el joystick, la velocidad sigue qué tanto empujas
+      const amt = P.stick && P.stick.m > 0 ? 0.35 + 0.65 * Math.min(1, P.stick.m / 0.9) : 1;
+      wx = dx / len * sp * amt; wy = dy / len * sp * amt;
+    }
     // aceleración: alcanza la velocidad en unos 4 cuadros y frena en 3
     const k = 1 - Math.pow(wx || wy ? 0.62 : 0.5, dt);
     p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
@@ -414,6 +481,7 @@
       ui.text.textContent = current.text.slice(0, typed);
     }
     if (P.t % 30 === 0) infoLine();
+    if (coarse.matches) actLabel();
     if (P.t % 300 === 0 && P.t > 0) loadWeather(P.map);
     const s = P.map.music;
     if (s && MC.sound) {
@@ -566,28 +634,32 @@
 
   /* ---------- la transición: la calle se vuelve plaza con el scroll ---------- */
 
-  // p va de 0 (la plaza apenas asoma abajo) a 1 (la plaza llena la pantalla).
-  // Todo depende de p y no del tiempo: si subes, la transición se deshace igual de suave.
+  // p va de 0 (la plaza apenas asoma abajo) a 1 (la plaza llena la pantalla) y abarca
+  // 1.6 pantallas de scroll. Lo que se ve sigue a p con un poco de inercia (pv),
+  // así los tirones del trackpad no se notan. Si subes, todo se deshace igual.
   const layers = [...document.querySelectorAll('canvas.layer')];
+  // curva con arranque y llegada sin brusquedad
+  const soft = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
   function progress() {
     const r = section.getBoundingClientRect();
-    return clamp(1 - (r.top - 1) / innerHeight, 0, 1);
+    return clamp(1 - (r.top - 1) / (innerHeight * 1.6), 0, 1);
+  }
+  P.pv = 0;
+  function visuals(v) {
+    P.zoom = reduce ? 1 : 1 + 1.1 * (1 - soft(0.15, 1, v));
+    cv.style.opacity = soft(0.05, 0.78, v).toFixed(3);
+    // la calle se acerca apenas y se hunde un poco mientras la plaza aparece
+    const t = reduce ? 0 : soft(0, 0.9, v);
+    const tr = t > 0.001 ? `translateY(${(-2.5 * t).toFixed(3)}vh) scale(${(1 + 0.07 * t).toFixed(4)})` : '';
+    for (const l of layers) l.style.setProperty('--pz-t', tr || 'translateY(0)');
+    document.body.style.setProperty('--pz', v.toFixed(3));
+    document.body.classList.toggle('near-plaza', v > 0.4);
+    section.style.setProperty('--pz-ui', soft(0.88, 1, v).toFixed(3));
+    section.style.setProperty('--pz-card', reduce ? '0' : (soft(0.38, 0.62, v) * (1 - soft(0.84, 0.97, v))).toFixed(3));
   }
   function applyProgress() {
     const p = progress();
-    const changed = p !== P.p;
     P.p = p;
-    const u = smooth(0.1, 1, p);
-    P.zoom = reduce ? 1 : 1 + 2.2 * Math.pow(1 - u, 2);
-    cv.style.opacity = smooth(0.08, 0.55, p).toFixed(3);
-    // la cámara de la calle se acerca al piso y se va hundiendo mientras aparece la plaza
-    const t = reduce ? 0 : smooth(0, 0.7, p);
-    const tr = t > 0.001 ? `translateY(${(-6 * t).toFixed(2)}vh) scale(${(1 + 0.22 * t).toFixed(4)})` : '';
-    for (const l of layers) if (l.style.transform !== tr) l.style.transform = tr;
-    document.body.style.setProperty('--pz', p.toFixed(3));
-    document.body.classList.toggle('near-plaza', p > 0.4);
-    section.style.setProperty('--pz-ui', smooth(0.9, 1, p).toFixed(3));
-    section.style.setProperty('--pz-card', reduce ? '0' : (smooth(0.45, 0.72, p) * (1 - smooth(0.9, 0.995, p))).toFixed(3));
     const ready = p >= 0.985;
     if (ready !== P.ready) {
       P.ready = ready;
@@ -596,10 +668,9 @@
       if (!ready) { P.keys = {}; P.target = null; if (document.activeElement === cv) cv.blur(); closeDialog(false); }
       ui.start.hidden = ready && P.active;
     }
-    P.visible = p > 0;
-    if (p > 0 && !raf && !looping) { lastMs = 0; raf = requestAnimationFrame(loop); }
+    P.visible = p > 0 || P.pv > 0.001;
+    if (P.visible && !raf && !looping) { lastMs = 0; raf = requestAnimationFrame(loop); }
     if (p <= 0) MC.sound?.music(null);
-    return changed;
   }
 
   /* ---------- ciclo: movimiento a la velocidad de la pantalla, mundo a 30 por segundo ---------- */
@@ -609,9 +680,13 @@
     raf = 0; looping = true;
     applyProgress();
     looping = false;
-    if (P.p <= 0) return;
     const dt = lastMs ? Math.min(3, (ms - lastMs) / 33.333) : 1;
     lastMs = ms;
+    // la parte visible alcanza al scroll con suavidad
+    if (reduce) P.pv = P.p;
+    else { P.pv += (P.p - P.pv) * (1 - Math.pow(1 - 0.22, dt)); if (Math.abs(P.p - P.pv) < 0.0008) P.pv = P.p; }
+    visuals(P.pv);
+    if (P.p <= 0 && P.pv <= 0.001) { P.pv = 0; visuals(0); P.visible = false; return; }
     if (P.map) {
       acc += dt;
       let n = 0;
