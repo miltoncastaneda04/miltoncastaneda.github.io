@@ -25,9 +25,12 @@
     t: 0, W: 0, H: 0, zoom: 1, cam: { x: 0, y: 0 }, night: 0, reduce,
     weather: null, season: 'normal', map: null, city: null,
     player: { x: 0, y: 0, dir: 'up', step: 0, moving: false, kind: Math.random() < 0.5 ? 'milton' : 'nala' },
-    trail: [], follower: null, items: [], found: new Set(), active: false, intro: null,
+    trail: [], follower: null, items: [], found: new Set(), active: false, ready: false, p: 0,
     keys: {}, target: null, dialog: null
   };
+  P.player.vx = 0; P.player.vy = 0;
+  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const T = (es, en) => (MC.t ? MC.t(es, en) : es);
   MC.plaza = P;
 
   /* ---------- hora real: altura del sol en la ciudad ---------- */
@@ -78,15 +81,15 @@
   /* ---------- clima real ---------- */
 
   const WEATHER = (code) => {
-    if (code === 0) return { text: 'despejado' };
-    if (code <= 2) return { text: 'algo nublado', cloud: 0.25 };
-    if (code === 3) return { text: 'nublado', cloud: 0.5 };
-    if (code === 45 || code === 48) return { text: 'con niebla', cloud: 0.4, fog: 1 };
-    if (code >= 51 && code <= 57) return { text: 'con llovizna', cloud: 0.5, rain: 0.35 };
-    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { text: 'lloviendo', cloud: 0.6, rain: code === 65 || code === 82 ? 1 : 0.7 };
-    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: 'nevando', cloud: 0.45, snow: 1 };
-    if (code >= 95) return { text: 'con tormenta', cloud: 0.75, rain: 1, storm: 1 };
-    return { text: '' };
+    if (code === 0) return { text: ['despejado', 'clear'] };
+    if (code <= 2) return { text: ['algo nublado', 'partly cloudy'], cloud: 0.25 };
+    if (code === 3) return { text: ['nublado', 'cloudy'], cloud: 0.5 };
+    if (code === 45 || code === 48) return { text: ['con niebla', 'foggy'], cloud: 0.4, fog: 1 };
+    if (code >= 51 && code <= 57) return { text: ['con llovizna', 'drizzle'], cloud: 0.5, rain: 0.35 };
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { text: ['lloviendo', 'raining'], cloud: 0.6, rain: code === 65 || code === 82 ? 1 : 0.7 };
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { text: ['nevando', 'snowing'], cloud: 0.45, snow: 1 };
+    if (code >= 95) return { text: ['con tormenta', 'thunderstorm'], cloud: 0.75, rain: 1, storm: 1 };
+    return { text: null };
   };
   const FORCED = { lluvia: 63, llovizna: 53, nieve: 73, niebla: 45, nubes: 3, despejado: 0, tormenta: 95 };
   const weatherCache = {};
@@ -112,33 +115,46 @@
   function loadCity(id) {
     const make = MC.plazas[id];
     if (!make) return;
-    const season = (() => { const tmp = { tz: make.tz }; return seasonOf(tmp); })();
+    const season = seasonOf({ tz: make.tz });
     const key = id + season;
     if (!built[key]) built[key] = make.build(P, season);
     const map = built[key];
     P.map = map; P.city = id; P.season = season;
-    P.player.x = map.spawn.x; P.player.y = map.spawn.y; P.player.dir = map.spawn.dir || 'up';
-    P.trail = [];
-    if (P.follower) { P.follower = null; }
+    const p = P.player;
+    p.x = map.spawn.x; p.y = map.spawn.y; p.dir = map.spawn.dir || 'up'; p.vx = 0; p.vy = 0;
+    P.trail = []; P.follower = null;
     P.items = []; P.found = new Set();
-    P.weather = null;
-    closeDialog();
+    P.weather = null; P.target = null;
+    closeDialog(false);
     loadWeather(map);
-    ui.title.textContent = map.name;
-    ui.cardTitle.textContent = map.name;
-    ui.cardPlace.textContent = map.place;
+    labels();
     snapCamera();
+  }
+
+  function labels() {
+    const m = P.map;
+    if (!m) return;
+    ui.title.textContent = m.name;
+    ui.cardTitle.textContent = m.name;
+    ui.cardPlace.textContent = T(m.place, m.placeEn || m.place);
     hud();
+    infoLine();
+    if (P.dialog) showLine(true);
   }
 
   /* ---------- tamaño y cámara ---------- */
 
+  // El lienzo va a la resolución de la pantalla y cada pixel del dibujo mide PX:
+  // así la cámara se desliza suave entre pixeles en lugar de brincar de 4 en 4.
   function resize() {
     PX = innerWidth < 640 ? 3 : 4;
-    const r = cv.getBoundingClientRect();
-    P.W = Math.ceil(r.width / PX); P.H = Math.ceil(r.height / PX);
-    cv.width = P.W; cv.height = P.H;
-    dark.width = P.W; dark.height = P.H;
+    const w = Math.round(innerWidth), h = Math.round(innerHeight);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    // la plaza mide exactamente la ventana, para que el scroll termine con ella completa
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    section.style.height = h + 'px';
+    P.W = w / PX; P.H = h / PX;
+    dark.width = Math.ceil(P.W) + 2; dark.height = Math.ceil(P.H) + 2;
     g.imageSmoothingEnabled = false;
     snapCamera();
   }
@@ -169,34 +185,50 @@
 
   /* ---------- diálogos ---------- */
 
-  let typed = 0, lines = [], lineIdx = 0, onEnd = null;
+  // Cada vecino habla su idioma; abajo va la traducción al idioma de la página.
+  // Las líneas sin quien hable son del narrador y salen directo en el idioma elegido.
+  function view(l) {
+    const ul = MC.lang || 'es', lang = l.lang || 'es';
+    const who = l.who ? (typeof l.who === 'object' ? l.who[ul] : l.who) : '';
+    if (!l.who && lang === 'es') return { who, text: ul === 'en' ? (l.en || l.text) : l.text, tr: '', lang: ul };
+    return { who, text: l.text, tr: lang === ul ? '' : (l[ul] || ''), lang };
+  }
+
+  let typed = 0, lines = [], lineIdx = 0, onEnd = null, current = null;
   function say(list, done) {
-    lines = list; lineIdx = 0; onEnd = done || null; typed = 0;
+    lines = list; lineIdx = 0; onEnd = done || null;
     P.dialog = true;
+    P.dialogAt = { x: P.player.x, y: P.player.y };
     ui.dialog.hidden = false;
     showLine();
     MC.sound?.sfx('blip');
   }
-  function showLine() {
-    const l = lines[lineIdx];
-    ui.who.textContent = l.who || '';
-    ui.who.hidden = !l.who;
-    ui.text.textContent = '';
-    ui.tr.textContent = l.tr || '';
-    ui.tr.hidden = !l.tr;
-    ui.text.lang = l.lang || 'es';
-    typed = reduce ? l.text.length : 0;
-    if (reduce) ui.text.textContent = l.text;
+  function showLine(keep) {
+    current = view(lines[lineIdx]);
+    ui.who.textContent = current.who;
+    ui.who.hidden = !current.who;
+    ui.tr.textContent = current.tr;
+    ui.tr.hidden = !current.tr;
+    ui.text.lang = current.lang;
+    if (!keep) typed = reduce ? current.text.length : 0;
+    else typed = current.text.length;
+    ui.text.textContent = current.text.slice(0, typed);
   }
   function advance() {
-    const l = lines[lineIdx];
-    if (typed < l.text.length) { typed = l.text.length; ui.text.textContent = l.text; return; }
+    if (!P.dialog) return;
+    if (typed < current.text.length) { typed = current.text.length; ui.text.textContent = current.text; return; }
     lineIdx++;
-    if (lineIdx >= lines.length) { closeDialog(); const f = onEnd; onEnd = null; if (f) f(); return; }
+    if (lineIdx >= lines.length) { closeDialog(true); return; }
     showLine();
     MC.sound?.sfx('blip');
   }
-  function closeDialog() { P.dialog = null; ui.dialog.hidden = true; }
+  // Al cerrar (terminando o alejándose) igual se entrega lo prometido: el queso, la torta.
+  function closeDialog(finish) {
+    const was = P.dialog;
+    P.dialog = null; ui.dialog.hidden = true;
+    const f = onEnd; onEnd = null;
+    if (was && finish && f) f();
+  }
   P.say = say;
 
   P.find = (id) => {
@@ -209,21 +241,27 @@
   P.give = (name) => { if (!P.items.includes(name)) P.items.push(name); hud(); };
   P.has = (name) => P.items.includes(name);
 
+  const ITEMS = {
+    'torta ahogada': ['torta ahogada', 'torta ahogada'], 'consomé': ['consomé de birria', 'birria consomé'],
+    jericalla: ['jericalla', 'jericalla'], kaas: ['cubito de queso', 'cheese cube'], stroopwafel: ['stroopwafel', 'stroopwafel']
+  };
   function hud() {
     if (!P.map) return;
     const total = P.map.spots.filter((s) => s.secret).length;
-    ui.found.textContent = `Secretos: ${P.found.size} de ${total}`;
-    ui.bag.textContent = P.items.length ? 'Traes: ' + P.items.join(', ') : '';
-    ui.bag.hidden = !P.items.length;
+    ui.found.textContent = T(`Secretos: ${P.found.size} de ${total}`, `Secrets: ${P.found.size} of ${total}`);
+    const names = P.items.map((i) => (ITEMS[i] ? T(ITEMS[i][0], ITEMS[i][1]) : i));
+    ui.bag.textContent = names.length ? T('Traes: ', 'Carrying: ') + names.join(', ') : '';
+    ui.bag.hidden = !names.length;
   }
 
   function infoLine() {
     const m = P.map;
-    const time = new Intl.DateTimeFormat('es-MX', { timeZone: m.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    if (!m) return;
+    const time = new Intl.DateTimeFormat(MC.lang === 'en' ? 'en-GB' : 'es-MX', { timeZone: m.tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
     const parts = [`${m.city}, ${time}`];
     if (P.weather) {
       if (P.weather.temp !== null && P.weather.temp !== undefined) parts.push(`${P.weather.temp} °C`);
-      if (P.weather.text) parts.push(P.weather.text);
+      if (P.weather.text) parts.push(T(P.weather.text[0], P.weather.text[1]));
     }
     const txt = parts.join(', ');
     if (ui.info.textContent !== txt) ui.info.textContent = txt;
@@ -231,33 +269,46 @@
 
   /* ---------- entrada ---------- */
 
-  const DIRS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+  const DIRS = { ArrowUp: 1, KeyW: 1, ArrowDown: 1, KeyS: 1, ArrowLeft: 1, KeyA: 1, ArrowRight: 1, KeyD: 1 };
+  const TALK = ['KeyE', 'Space', 'Enter'];
   function activate() {
-    if (!P.active) { P.active = true; ui.start.hidden = true; }
+    if (!P.ready) return;
+    P.active = true; ui.start.hidden = true;
     if (document.activeElement !== cv) cv.focus({ preventScroll: true });
     MC.sound?.unlock();
   }
-  cv.addEventListener('keydown', (e) => {
+  function onKey(e) {
     if (e.code === 'Escape') { cv.blur(); return; }
     if (DIRS[e.code] || e.code === 'Space') e.preventDefault();
-    if (!P.active) activate();
-    if (P.dialog) { if (['KeyE', 'Space', 'Enter'].includes(e.code)) advance(); return; }
-    if (['KeyE', 'Space', 'Enter'].includes(e.code)) { interact(); return; }
-    P.keys[e.code] = true;
-    P.target = null;
+    if (TALK.includes(e.code)) { if (!e.repeat) { if (P.dialog) advance(); else interact(); } return; }
+    if (DIRS[e.code]) { P.keys[e.code] = true; P.target = null; }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') P.keys[e.code] = true;
+  }
+  cv.addEventListener('keydown', onKey);
+  // con la plaza en pantalla, las flechas ya mueven al monito sin tener que hacer clic
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    const free = t === document.body || (t.closest && t.closest('.controls, .plaza'));
+    if (!P.ready || P.active || !free || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (TALK.includes(e.code) && t !== document.body && t !== cv) return;
+    if (!DIRS[e.code] && !TALK.includes(e.code)) return;
+    activate();
+    onKey(e);
   });
   cv.addEventListener('keyup', (e) => { P.keys[e.code] = false; });
   cv.addEventListener('blur', () => { P.keys = {}; P.active = false; ui.start.hidden = false; });
-  cv.addEventListener('focus', () => { P.active = true; ui.start.hidden = true; });
+  cv.addEventListener('focus', () => { if (P.ready) { P.active = true; ui.start.hidden = true; } });
   ui.start.addEventListener('click', activate);
-  ui.dialog.addEventListener('click', () => { advance(); cv.focus({ preventScroll: true }); });
+  ui.dialog.addEventListener('click', () => { advance(); if (P.ready) cv.focus({ preventScroll: true }); });
 
   cv.addEventListener('pointerdown', (e) => {
+    if (!P.ready) return;
     activate();
-    if (P.dialog) { advance(); return; }
     const r = cv.getBoundingClientRect();
     const wx = P.cam.x + (e.clientX - r.left) / PX / P.zoom, wy = P.cam.y + (e.clientY - r.top) / PX / P.zoom;
-    const spot = P.map.spots.find((s) => Math.hypot(s.x - wx, s.y - wy) < (s.r || 14) + 4);
+    // tocar cerca de ti con un diálogo abierto lo avanza; tocar lejos te hace caminar (y se cierra solo)
+    if (P.dialog && Math.hypot(wx - P.player.x, wy - P.player.y + 8) < 22) { advance(); return; }
+    const spot = P.map.spots.find((s) => (!s.when || s.when(P)) && Math.hypot(s.x - wx, s.y - wy) < (s.r || 14) + 4);
     P.target = { x: wx, y: wy, spot, stuck: 0 };
   });
 
@@ -272,107 +323,115 @@
   }
   function interact() {
     const s = nearestSpot();
-    if (!s) return;
-    P.keys = {};
-    s.use(P, s);
+    if (s) s.use(P, s);
   }
 
-  /* ---------- actualización ---------- */
+  /* ---------- movimiento: cada cuadro de pantalla, con arranque y frenado suaves ---------- */
 
-  function movePlayer() {
+  const WALK = 0.95, RUN = 1.6;
+  function movePlayer(dt) {
     const p = P.player;
     let dx = 0, dy = 0;
-    if (!P.dialog && !P.intro) {
+    if (P.ready) {
       if (P.keys.ArrowUp || P.keys.KeyW) dy -= 1;
       if (P.keys.ArrowDown || P.keys.KeyS) dy += 1;
       if (P.keys.ArrowLeft || P.keys.KeyA) dx -= 1;
       if (P.keys.ArrowRight || P.keys.KeyD) dx += 1;
       if (!dx && !dy && P.target) {
         const tx = P.target.x - p.x, ty = P.target.y - p.y, d = Math.hypot(tx, ty);
-        const reach = P.target.spot ? (P.target.spot.r || 14) - 3 : 2;
+        const reach = P.target.spot ? (P.target.spot.r || 14) - 3 : 1.5;
         if (d < reach) {
           const s = P.target.spot; P.target = null;
-          if (s) { if (Math.abs(s.x - p.x) > Math.abs(s.y - p.y)) p.dir = s.x > p.x ? 'right' : 'left'; else p.dir = s.y > p.y ? 'down' : 'up'; s.use(P, s); }
+          if (s) {
+            p.dir = Math.abs(s.x - p.x) > Math.abs(s.y - p.y) ? (s.x > p.x ? 'right' : 'left') : (s.y > p.y ? 'down' : 'up');
+            if (!P.dialog) s.use(P, s);
+          }
         } else { dx = tx / d; dy = ty / d; }
       }
     }
     const run = P.keys.ShiftLeft || P.keys.ShiftRight;
-    const sp = (run ? 1.6 : 0.95) * (p.kind === 'nala' ? 1.1 : 1);
+    const sp = (run ? RUN : WALK) * (p.kind === 'nala' ? 1.08 : 1);
+    let wx = 0, wy = 0;
+    if (dx || dy) { const len = Math.hypot(dx, dy); wx = dx / len * sp; wy = dy / len * sp; }
+    // aceleración: alcanza la velocidad en unos 4 cuadros y frena en 3
+    const k = 1 - Math.pow(wx || wy ? 0.62 : 0.5, dt);
+    p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
+    if (Math.abs(p.vx) < 0.01) p.vx = 0;
+    if (Math.abs(p.vy) < 0.01) p.vy = 0;
     if (dx || dy) {
-      const len = Math.hypot(dx, dy);
-      dx = dx / len * sp; dy = dy / len * sp;
       if (Math.abs(dx) > Math.abs(dy) + 0.01) p.dir = dx > 0 ? 'right' : 'left'; else if (dy) p.dir = dy > 0 ? 'down' : 'up';
-      const ox = p.x, oy = p.y;
-      if (!blocked(p.x + dx, p.y)) p.x += dx;
-      if (!blocked(p.x, p.y + dy)) p.y += dy;
-      p.moving = Math.abs(p.x - ox) + Math.abs(p.y - oy) > 0.05;
-      if (!p.moving && P.target && ++P.target.stuck > 25) P.target = null;
-      if (p.moving) {
-        p.step += run ? 1.6 : 1;
-        P.trail.push({ x: p.x, y: p.y, dir: p.dir });
-        if (P.trail.length > 60) P.trail.shift();
-        if (Math.floor(p.step) % 12 === 0) MC.sound?.sfx('step');
-      }
-    } else p.moving = false;
+    }
+    const ox = p.x, oy = p.y;
+    const mx = p.vx * dt, my = p.vy * dt;
+    if (mx && !blocked(p.x + mx, p.y)) p.x += mx; else if (mx) p.vx = 0;
+    if (my && !blocked(p.x, p.y + my)) p.y += my; else if (my) p.vy = 0;
+    const moved = Math.hypot(p.x - ox, p.y - oy);
+    p.moving = moved > 0.02 * dt;
+    if (!p.moving && P.target && (P.target.stuck += dt) > 25) P.target = null;
+    if (p.moving) p.step += moved / WALK;
+    // si te alejas, el diálogo se cierra solo
+    if (P.dialog && P.dialogAt && Math.hypot(p.x - P.dialogAt.x, p.y - P.dialogAt.y) > 26) closeDialog(true);
   }
 
-  function moveFollower() {
+  function moveFollower(dt) {
     const f = P.follower;
     if (!f) return;
     const idx = P.trail.length - 16;
-    if (idx >= 0) {
-      const tgt = P.trail[idx];
-      const d = Math.hypot(tgt.x - f.x, tgt.y - f.y);
-      if (d > 0.3) {
-        f.x += (tgt.x - f.x) * 0.25; f.y += (tgt.y - f.y) * 0.25;
-        f.dir = tgt.dir; f.moving = true; f.step += 1;
-      } else f.moving = false;
-    }
+    if (idx < 0) return;
+    const tgt = P.trail[idx];
+    const d = Math.hypot(tgt.x - f.x, tgt.y - f.y);
+    if (d > 0.3) {
+      const k = 1 - Math.pow(0.75, dt);
+      const ox = f.x, oy = f.y;
+      f.x += (tgt.x - f.x) * k; f.y += (tgt.y - f.y) * k;
+      f.dir = tgt.dir; f.moving = true; f.step += Math.hypot(f.x - ox, f.y - oy) / WALK;
+    } else f.moving = false;
   }
 
-  function update() {
-    if (!P.map) return;
+  function moveCamera(dt) {
+    const c = camTarget();
+    if (P.p < 1 || reduce) { P.cam.x = c.x; P.cam.y = c.y; return; }
+    const k = 1 - Math.pow(1 - 0.12, dt);
+    P.cam.x += (c.x - P.cam.x) * k; P.cam.y += (c.y - P.cam.y) * k;
+    if (Math.abs(c.x - P.cam.x) < 0.02) P.cam.x = c.x;
+    if (Math.abs(c.y - P.cam.y) < 0.02) P.cam.y = c.y;
+  }
+
+  /* ---------- el mundo: 30 veces por segundo ---------- */
+
+  function tick() {
     P.night += (nightNow() - P.night) * 0.05;
-    movePlayer();
-    moveFollower();
+    const p = P.player;
+    if (p.moving) {
+      P.trail.push({ x: p.x, y: p.y, dir: p.dir });
+      if (P.trail.length > 60) P.trail.shift();
+      if (Math.floor(p.step) % 12 === 0) MC.sound?.sfx('step');
+    }
     for (const a of P.map.actors) if (a.update) a.update(P);
     if (P.map.update) P.map.update(P);
-    // cámara con intro de cine: baja desde cerca del suelo hasta la vista amplia
-    if (P.intro) {
-      const k = clamp((performance.now() - P.intro.start) / P.intro.dur, 0, 1);
-      const e = 1 - Math.pow(1 - k, 3);
-      P.zoom = 3 - 2 * e;
-      if (k >= 1) { P.intro = null; P.zoom = 1; ui.card.classList.remove('show'); }
-      const c = camTarget();
-      P.cam.x = c.x; P.cam.y = c.y;
-    } else {
-      const c = camTarget();
-      P.cam.x += (c.x - P.cam.x) * 0.18; P.cam.y += (c.y - P.cam.y) * 0.18;
-      if (Math.abs(c.x - P.cam.x) < 0.3) P.cam.x = c.x;
-      if (Math.abs(c.y - P.cam.y) < 0.3) P.cam.y = c.y;
-    }
-    if (P.dialog && typed < lines[lineIdx].text.length) {
-      typed = Math.min(lines[lineIdx].text.length, typed + 2);
-      ui.text.textContent = lines[lineIdx].text.slice(0, typed);
+    if (P.dialog && typed < current.text.length) {
+      typed = Math.min(current.text.length, typed + 3);
+      ui.text.textContent = current.text.slice(0, typed);
     }
     if (P.t % 30 === 0) infoLine();
     if (P.t % 300 === 0 && P.t > 0) loadWeather(P.map);
     const s = P.map.music;
     if (s && MC.sound) {
-      const d = Math.hypot(P.player.x - s.x, P.player.y - s.y);
-      MC.sound.music(s.name, clamp(1 - d / s.range, 0.08, 1));
+      const d = Math.hypot(p.x - s.x, p.y - s.y);
+      MC.sound.music(P.p > 0.5 ? s.name : null, clamp(1 - d / s.range, 0.08, 1) * smooth(0.5, 1, P.p));
     }
   }
 
   /* ---------- dibujo ---------- */
 
   const avatar = () => P.player.kind === 'nala' ? MC.NALA4 : MC.MILTON;
+  // el monito y quien lo sigue se dibujan en posición fina, no saltan de pixel en pixel
   function drawWalker(x, y, set, dir, moving, step) {
     const frames = set[dir];
     const fr = frames.length === 2 ? frames[moving ? Math.floor(step / 7) % 2 : 0]
       : moving ? frames[1 + (Math.floor(step / 7) % (frames.length - 1))] : frames[0];
     MC.shadow(g, Math.round(x - fr.w / 2) + 1, Math.round(y) - 1, fr.w - 2);
-    g.drawImage(fr.c, Math.round(x - fr.w / 2), Math.round(y) - fr.h + 1);
+    g.drawImage(fr.c, x - fr.w / 2, y - fr.h + 1);
   }
 
   const rain = Array.from({ length: 110 }, (_, i) => ({ x: MC.hash(i, 1), y: MC.hash(i, 2), s: 0.7 + MC.hash(i, 3) * 0.6 }));
@@ -409,17 +468,18 @@
     if (w.storm && P.t % 400 < 4) { g.fillStyle = 'rgba(240,240,255,0.35)'; g.fillRect(0, 0, vw, vh); }
   }
 
-  function drawLight(vw, vh, ox, oy) {
+  function drawLight(vw, vh, ox, oy, s, fx, fy) {
     const night = P.night;
     const cloud = P.weather?.cloud || 0;
     const a = 0.72 * night + cloud * 0.06;
     if (a < 0.01) return;
+    const z = P.zoom;
     dg.setTransform(1, 0, 0, 1, 0, 0);
     dg.globalCompositeOperation = 'source-over';
-    dg.clearRect(0, 0, P.W, P.H);
+    dg.clearRect(0, 0, dark.width, dark.height);
     dg.fillStyle = `rgba(20, 14, 36, ${a})`;
-    dg.fillRect(0, 0, P.W, P.H);
-    dg.setTransform(P.zoom, 0, 0, P.zoom, 0, 0);
+    dg.fillRect(0, 0, dark.width, dark.height);
+    dg.setTransform(z, 0, 0, z, 0, 0);
     dg.globalCompositeOperation = 'destination-out';
     const glows = [];
     const hole = (x, y, r, al = 0.85) => {
@@ -431,7 +491,10 @@
     };
     const shine = (x, y, r, al, color = '255, 196, 120') => glows.push([x - ox, y - oy, r, al, color]);
     if (P.map.lights) P.map.lights(P, hole, shine, night);
-    g.drawImage(dark, 0, 0, P.W, P.H, 0, 0, vw, vh);
+    // la oscuridad se pinta suavizada: la luz cae redonda, no en escalones
+    g.imageSmoothingEnabled = true;
+    g.drawImage(dark, 0, 0, dark.width, dark.height, 0, 0, dark.width / z, dark.height / z);
+    g.imageSmoothingEnabled = false;
     g.globalCompositeOperation = 'lighter';
     for (const [x, y, r, al, color] of glows) {
       if (x < -r || y < -r || x > vw + r || y > vh + r) continue;
@@ -453,12 +516,15 @@
   function draw() {
     const m = P.map;
     if (!m) return;
-    const z = P.zoom;
-    const vw = P.W / z, vh = P.H / z;
-    const ox = z === 1 ? Math.round(P.cam.x) : P.cam.x, oy = z === 1 ? Math.round(P.cam.y) : P.cam.y;
-    g.setTransform(z, 0, 0, z, 0, 0);
+    const z = P.zoom, s = PX * z;
+    const vw = P.W / z + 1, vh = P.H / z + 1;
+    // la parte entera de la cámara alinea el mundo; la fracción lo desliza suave
+    const ox = Math.floor(P.cam.x), oy = Math.floor(P.cam.y);
+    const fx = P.cam.x - ox, fy = P.cam.y - oy;
+    g.setTransform(s, 0, 0, s, -fx * s, -fy * s);
+    g.imageSmoothingEnabled = false;
     g.fillStyle = m.edge || '#2B2734';
-    g.fillRect(0, 0, vw, vh);
+    g.fillRect(-1, -1, vw + 2, vh + 2);
     g.drawImage(m.ground, -ox, -oy);
     if (m.under) m.under(g, P, ox, oy, vw, vh);
 
@@ -479,18 +545,17 @@
     if (m.over) m.over(g, P, ox, oy, vw, vh);
 
     drawWeather(vw, vh);
-    drawLight(vw, vh, ox, oy);
-    g.setTransform(z, 0, 0, z, 0, 0);
+    drawLight(vw, vh, ox, oy, s, fx, fy);
 
-    if (!P.dialog && !P.intro) {
-      const s = nearestSpot();
-      if (s) prompt(s, ox, oy);
+    if (!P.dialog && P.ready) {
+      const sp = nearestSpot();
+      if (sp) prompt(sp, ox, oy);
       // los secretos que faltan brillan de vez en cuando
-      if (!reduce) for (const sp of m.spots) {
-        if (!sp.secret || P.found.has(sp.id) || sp === s) continue;
-        const k = (P.t + sp.x * 7) % 150;
+      if (!reduce) for (const q of m.spots) {
+        if (!q.secret || P.found.has(q.id) || q === sp) continue;
+        const k = (P.t + q.x * 7) % 150;
         if (k < 10) {
-          const x = Math.round(sp.x - ox), y = Math.round(sp.y - oy - (sp.h || 26) + 4);
+          const x = Math.round(q.x - ox), y = Math.round(q.y - oy - (q.h || 26) + 4);
           g.fillStyle = `rgba(244, 194, 122, ${0.9 - k / 12})`;
           g.fillRect(x, y - 2, 1, 5); g.fillRect(x - 2, y, 5, 1);
         }
@@ -499,40 +564,76 @@
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  /* ---------- ciclo ---------- */
+  /* ---------- la transición: la calle se vuelve plaza con el scroll ---------- */
 
-  let visible = false, last = 0;
-  function loop(ms) {
-    if (!visible) return;
-    if (ms - last >= 33) { last = ms; update(); draw(); P.t++; }
-    requestAnimationFrame(loop);
+  // p va de 0 (la plaza apenas asoma abajo) a 1 (la plaza llena la pantalla).
+  // Todo depende de p y no del tiempo: si subes, la transición se deshace igual de suave.
+  const layers = [...document.querySelectorAll('canvas.layer')];
+  function progress() {
+    const r = section.getBoundingClientRect();
+    return clamp(1 - (r.top - 1) / innerHeight, 0, 1);
+  }
+  function applyProgress() {
+    const p = progress();
+    const changed = p !== P.p;
+    P.p = p;
+    const u = smooth(0.1, 1, p);
+    P.zoom = reduce ? 1 : 1 + 2.2 * Math.pow(1 - u, 2);
+    cv.style.opacity = smooth(0.08, 0.55, p).toFixed(3);
+    // la cámara de la calle se acerca al piso y se va hundiendo mientras aparece la plaza
+    const t = reduce ? 0 : smooth(0, 0.7, p);
+    const tr = t > 0.001 ? `translateY(${(-6 * t).toFixed(2)}vh) scale(${(1 + 0.22 * t).toFixed(4)})` : '';
+    for (const l of layers) if (l.style.transform !== tr) l.style.transform = tr;
+    document.body.style.setProperty('--pz', p.toFixed(3));
+    document.body.classList.toggle('near-plaza', p > 0.4);
+    section.style.setProperty('--pz-ui', smooth(0.9, 1, p).toFixed(3));
+    section.style.setProperty('--pz-card', reduce ? '0' : (smooth(0.45, 0.72, p) * (1 - smooth(0.9, 0.995, p))).toFixed(3));
+    const ready = p >= 0.985;
+    if (ready !== P.ready) {
+      P.ready = ready;
+      cv.classList.toggle('live', ready);
+      section.classList.toggle('live', ready);
+      if (!ready) { P.keys = {}; P.target = null; if (document.activeElement === cv) cv.blur(); closeDialog(false); }
+      ui.start.hidden = ready && P.active;
+    }
+    P.visible = p > 0;
+    if (p > 0 && !raf && !looping) { lastMs = 0; raf = requestAnimationFrame(loop); }
+    if (p <= 0) MC.sound?.music(null);
+    return changed;
   }
 
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      const was = visible;
-      visible = en.isIntersecting;
-      P.visible = visible;
-      if (visible && !was) { resize(); requestAnimationFrame(loop); }
-      if (!visible) { MC.sound?.music(null); if (document.activeElement === cv) cv.blur(); }
-      document.body.classList.toggle('in-plaza', en.intersectionRatio > 0.6);
-      // la entrada de cine, una sola vez por ciudad
-      if (en.intersectionRatio > 0.6 && !reduce && P.map && !P.map.introDone) {
-        P.map.introDone = true;
-        P.intro = { start: performance.now(), dur: 2600 };
-        P.zoom = 3;
-        ui.card.classList.add('show');
-      }
-    }
-  }, { threshold: [0, 0.6, 0.8] });
+  /* ---------- ciclo: movimiento a la velocidad de la pantalla, mundo a 30 por segundo ---------- */
 
-  addEventListener('resize', () => { if (visible) resize(); });
-  document.addEventListener('mc:city', (e) => { if (MC.plazas[e.detail]) { loadCity(e.detail); if (visible) { resize(); draw(); } } });
+  let raf = 0, lastMs = 0, acc = 0, looping = false;
+  function loop(ms) {
+    raf = 0; looping = true;
+    applyProgress();
+    looping = false;
+    if (P.p <= 0) return;
+    const dt = lastMs ? Math.min(3, (ms - lastMs) / 33.333) : 1;
+    lastMs = ms;
+    if (P.map) {
+      acc += dt;
+      let n = 0;
+      while (acc >= 1 && n < 3) { acc -= 1; tick(); P.t++; n++; }
+      if (n === 3) acc = 0;
+      movePlayer(dt);
+      moveFollower(dt);
+      moveCamera(dt);
+      draw();
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  addEventListener('scroll', () => { if (!raf) applyProgress(); }, { passive: true });
+  addEventListener('resize', () => { resize(); applyProgress(); if (P.p > 0) draw(); });
+  document.addEventListener('mc:city', (e) => { if (MC.plazas[e.detail]) { loadCity(e.detail); if (P.p > 0) draw(); } });
+  document.addEventListener('mc:lang', labels);
 
   function boot() {
     loadCity(document.documentElement.dataset.city || 'gouda');
     resize();
-    io.observe(section);
+    applyProgress();
     draw();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

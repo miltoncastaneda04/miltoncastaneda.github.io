@@ -121,7 +121,7 @@
     chapo = nowLamp ? { x: nowLamp.side === 'R' ? S.pathX1 + 2 : S.zone.L + 1, y: nowLamp.y + 18 } : null;
     bench = S.anchors.who !== null ? { x: S.zone.L + 2, y: S.anchors.who + 100 } : null;
     // el nombre va en el hueco entre la última parada y el cierre, donde se ve la calle
-    const lastJob = [...document.querySelectorAll('.job')].pop(), fin = document.getElementById('fin');
+    const fin = document.getElementById('fin'), lastJob = fin && fin.previousElementSibling;
     inlayY = lastJob && fin ? Math.floor((lastJob.getBoundingClientRect().bottom + scrollY + absTop(fin)) / 2 / PX) : null;
     if (bench && props.some((p) => p.x < S.pathX0 && Math.abs(p.y - bench.y) < 24)) bench.y += 40;
   }
@@ -417,6 +417,8 @@
   /* ---------- ciclo ---------- */
 
   function frame() {
+    // con la plaza ya puesta encima, la calle no necesita dibujarse
+    if (MC.plaza && MC.plaza.p >= 1) { S.t++; return; }
     S.sy = scrollY / PX;
     const target = nightTarget();
     S.night += (target - S.night) * (reduce ? 1 : 0.06);
@@ -498,16 +500,18 @@
   function applyCity() {
     document.documentElement.dataset.city = T.id;
     document.querySelectorAll('[data-city]').forEach((el) => { if (el !== document.documentElement) el.hidden = el.dataset.city !== T.id; });
-    const other = T.id === 'gouda' ? 'Jalisco' : 'Gouda';
-    if (cityBtn) {
-      cityBtn.dataset.current = T.id;
-      cityBtn.setAttribute('aria-label', `Ciudad: ${T.label}. Cambiar a ${other}`);
-      cityBtn.title = `Ir a ${other}`;
-    }
+    cityLabels();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', T.bg);
     drawMap();
     document.dispatchEvent(new CustomEvent('mc:city', { detail: T.id }));
+  }
+  function cityLabels() {
+    if (!cityBtn) return;
+    const other = T.id === 'gouda' ? 'Jalisco' : 'Gouda';
+    cityBtn.dataset.current = T.id;
+    cityBtn.setAttribute('aria-label', MC.t(`Ciudad: ${T.label}. Cambiar a ${other}`, `City: ${T.id === 'gouda' ? 'Gouda' : 'Guadalajara'}. Switch to ${other === 'Jalisco' ? 'Guadalajara' : 'Gouda'}`));
+    cityBtn.title = MC.t(`Ir a ${other}`, `Go to ${other === 'Jalisco' ? 'Guadalajara' : 'Gouda'}`);
   }
   if (cityBtn) {
     cityBtn.addEventListener('click', () => {
@@ -539,39 +543,52 @@
   });
 
   const btn = document.getElementById('daynight');
-  const labels = {
-    auto: ['Hora del día: automática según el scroll', 'Hora: automática'],
-    night: ['Hora del día: siempre de noche', 'Hora: noche'],
-    day: ['Hora del día: siempre de día', 'Hora: día']
-  };
+  const labels = () => ({
+    auto: [MC.t('Hora del día: automática según el scroll', 'Time of day: follows the scroll'), MC.t('Hora: automática', 'Time: automatic')],
+    night: [MC.t('Hora del día: siempre de noche', 'Time of day: always night'), MC.t('Hora: noche', 'Time: night')],
+    day: [MC.t('Hora del día: siempre de día', 'Time of day: always day'), MC.t('Hora: día', 'Time: day')]
+  })[mode];
+  const modeLabels = () => { btn.setAttribute('aria-label', labels()[0]); btn.title = labels()[1]; };
+  modeLabels();
+  document.addEventListener('mc:lang', () => { modeLabels(); cityLabels(); });
   btn.addEventListener('click', () => {
     mode = { auto: 'night', night: 'day', day: 'auto' }[mode];
     btn.dataset.mode = mode;
-    btn.setAttribute('aria-label', labels[mode][0]);
-    btn.title = labels[mode][1];
+    modeLabels();
     for (const l of S.lamps) if (!l.now) l.manual = null;
     if (reduce) frame();
   });
 
-  const stops = [...document.querySelectorAll('#inicio, #quien-soy, #experiencia .chapter-title, .job, #fin')];
+  const stops = [...document.querySelectorAll('#inicio, #quien-soy, #experiencia .chapter-title, .job, #estudios, #certificaciones, #proyectos, #fin, #plaza')];
   const current = () => {
     const middle = scrollY + innerHeight / 2;
     let idx = 0;
     stops.forEach((s, i) => { if (absTop(s) <= middle) idx = i; });
     return idx;
   };
-  const go = (d) => stops[clamp(current() + d, 0, stops.length - 1)].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  // ir a una parada: centrada en pantalla; la plaza, hasta el fondo
+  const goTo = (el) => {
+    if (!el) return;
+    if (el.id === 'plaza') { scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? 'auto' : 'smooth' }); return; }
+    const target = el.id === 'experiencia' ? el.querySelector('.chapter-title') : el;
+    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  };
+  const go = (d) => goTo(stops[clamp(current() + d, 0, stops.length - 1)]);
   document.getElementById('up').addEventListener('click', () => go(-1));
   document.getElementById('down').addEventListener('click', () => go(1));
 
   const navLinks = [...document.querySelectorAll('.side a[href]')];
+  navLinks.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    goTo(document.querySelector(a.getAttribute('href')));
+  }));
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
       navLinks.forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id ? 'true' : 'false'));
     }
   }, { rootMargin: '-45% 0px -45% 0px' });
-  document.querySelectorAll('.stop[id]').forEach((s) => io.observe(s));
+  document.querySelectorAll('.stop[id], #plaza').forEach((s) => io.observe(s));
 
   /* ---------- arranque ---------- */
 
