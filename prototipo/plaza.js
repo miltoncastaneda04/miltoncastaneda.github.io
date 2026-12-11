@@ -151,10 +151,15 @@
 
   // El lienzo va a la resolución de la pantalla y cada pixel del dibujo mide PX:
   // así la cámara se desliza suave entre pixeles en lugar de brincar de 4 en 4.
+  // En el celular el lienzo va a dos tercios de la resolución: cada pixel del dibujo
+  // sigue midiendo exacto (2 del lienzo, 3 de la pantalla) y el teléfono trabaja mucho menos.
+  let RES = 1;
   function resize() {
     PX = innerWidth < 640 ? 3 : 4;
+    RES = isTouch() && PX === 3 ? 1.5 : 1;
     const w = Math.round(innerWidth), h = Math.round(innerHeight);
-    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const cw = Math.round(w / RES), ch = Math.round(h / RES);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     // la plaza mide exactamente la ventana, para que el scroll termine con ella completa
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     section.style.height = h + 'px';
@@ -550,12 +555,15 @@
     if (w.storm && P.t % 400 < 4) { g.fillStyle = 'rgba(240,240,255,0.35)'; g.fillRect(0, 0, vw, vh); }
   }
 
+  // en el celular, la luz se recalcula un cuadro sí y otro no (se reacomoda con la cámara)
+  let lightCache = null, lightFrame = 0;
   function drawLight(vw, vh, ox, oy, s, fx, fy) {
     const night = P.night;
     const cloud = P.weather?.cloud || 0;
     const a = 0.72 * night + cloud * 0.06;
-    if (a < 0.01) return;
+    if (a < 0.01) { lightCache = null; return; }
     const z = P.zoom;
+    if (RES > 1 && lightCache && lightCache.z === z && (lightFrame++ % 2 === 1)) { paintLight(lightCache, ox, oy, vw, vh, night); return; }
     dg.setTransform(1, 0, 0, 1, 0, 0);
     dg.globalCompositeOperation = 'source-over';
     dg.clearRect(0, 0, dark.width, dark.height);
@@ -573,12 +581,26 @@
     };
     const shine = (x, y, r, al, color = '255, 196, 120') => glows.push([x - ox, y - oy, r, al, color]);
     if (P.map.lights) P.map.lights(P, hole, shine, night);
+    lightCache = { ox, oy, z, glows, a };
+    paintLight(lightCache, ox, oy, vw, vh, night);
+  }
+  function paintLight(c, ox, oy, vw, vh, night) {
+    const dx = c.ox - ox, dy = c.oy - oy, z = c.z;
     // la oscuridad se pinta suavizada: la luz cae redonda, no en escalones
     g.imageSmoothingEnabled = true;
-    g.drawImage(dark, 0, 0, dark.width, dark.height, 0, 0, dark.width / z, dark.height / z);
+    g.drawImage(dark, 0, 0, dark.width, dark.height, dx, dy, dark.width / z, dark.height / z);
     g.imageSmoothingEnabled = false;
+    if (dx || dy) {
+      g.fillStyle = `rgba(20, 14, 36, ${c.a})`;
+      if (dx > 0) g.fillRect(-1, -1, dx + 1, vh + 2);
+      if (dy > 0) g.fillRect(-1, -1, vw + 2, dy + 1);
+      const rx = dx + dark.width / z, by = dy + dark.height / z;
+      if (rx < vw) g.fillRect(rx, -1, vw - rx + 1, vh + 2);
+      if (by < vh) g.fillRect(-1, by, vw + 2, vh - by + 1);
+    }
     g.globalCompositeOperation = 'lighter';
-    for (const [x, y, r, al, color] of glows) {
+    for (const [gx, gy, r, al, color] of c.glows) {
+      const x = gx + dx, y = gy + dy;
       if (x < -r || y < -r || x > vw + r || y > vh + r) continue;
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, `rgba(${color}, ${al * night})`); gr.addColorStop(1, `rgba(${color}, 0)`);
@@ -598,7 +620,7 @@
   function draw() {
     const m = P.map;
     if (!m) return;
-    const z = P.zoom, s = PX * z;
+    const z = P.zoom, s = PX * z / RES;
     const vw = P.W / z + 1, vh = P.H / z + 1;
     // la parte entera de la cámara alinea el mundo; la fracción lo desliza suave
     const ox = Math.floor(P.cam.x), oy = Math.floor(P.cam.y);
@@ -668,13 +690,14 @@
     for (const l of layers) l.style.setProperty('--pz-t', tr || 'translateY(0)');
     document.body.style.setProperty('--pz', v.toFixed(3));
     document.body.classList.toggle('near-plaza', v > 0.4);
+    document.body.classList.toggle('in-game', v >= 0.999);
     section.style.setProperty('--pz-ui', soft(0.88, 1, v).toFixed(3));
     section.style.setProperty('--pz-card', reduce ? '0' : (soft(0.38, 0.62, v) * (1 - soft(0.84, 0.97, v))).toFixed(3));
   }
   function applyProgress() {
     const p = progress();
     P.p = p;
-    const ready = p >= 0.985;
+    const ready = p >= 0.96;
     if (ready !== P.ready) {
       P.ready = ready;
       cv.classList.toggle('live', ready);
