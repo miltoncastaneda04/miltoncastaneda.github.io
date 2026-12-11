@@ -18,7 +18,10 @@
     card: $('.pz-card'), cardTitle: $('.pz-card-title'), cardPlace: $('.pz-card-place'),
     touch: $('.pz-touch'), stick: $('.pz-stick'), knob: $('.pz-stick i'), act: $('.pz-act'), back: $('.pz-back')
   };
-  const coarse = matchMedia('(pointer: coarse)');
+  const coarseMq = matchMedia('(pointer: coarse)');
+  const isTouch = () => coarseMq.matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  const coarse = { get matches() { return isTouch(); } };
+  document.documentElement.classList.toggle('touch', isTouch());
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const params = new URLSearchParams(location.search);
 
@@ -316,6 +319,7 @@
     try { ui.touch.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
     const r = section.getBoundingClientRect();
     stickO = { x: e.clientX - r.left, y: e.clientY - r.top };
+    ui.stick.classList.remove('rest');
     ui.stick.style.transform = `translate(${stickO.x}px, ${stickO.y}px)`;
     ui.knob.style.transform = 'translate(0px, 0px)';
     ui.stick.classList.add('on');
@@ -332,11 +336,21 @@
     const m = Math.min(1, d / STICK_R);
     P.stick = m < 0.18 ? { x: 0, y: 0, m: 0 } : { x: dx / STICK_R, y: dy / STICK_R, m };
   });
+  // en reposo, el joystick espera abajo a la izquierda
+  function stickRest() {
+    const r = section.getBoundingClientRect();
+    ui.stick.classList.add('rest');
+    ui.stick.style.transform = `translate(76px, ${Math.round(r.height - 120)}px)`;
+    ui.knob.style.transform = 'translate(0px, 0px)';
+  }
   const stickUp = (e) => {
     if (e.pointerId !== stickId) return;
     stickId = null; stickO = null; P.stick = null;
     ui.stick.classList.remove('on');
+    stickRest();
   };
+  addEventListener('resize', stickRest);
+  stickRest();
   ui.touch.addEventListener('pointerup', stickUp);
   ui.touch.addEventListener('pointercancel', stickUp);
   ui.act.addEventListener('click', () => { activate(); if (P.dialog) advance(); else interact(); });
