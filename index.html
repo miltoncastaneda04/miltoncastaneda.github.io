@@ -3,181 +3,963 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CV de Milton Castañeda, Application Support Engineer en Stefanini Group y estudiante de Ingeniería en Ciberseguridad en el ITESO. Guadalajara, México.">
+  <title>Milton Castañeda</title>
   <meta name="author" content="Milton Castañeda">
-  <meta name="theme-color" content="#E5E7DF">
-
-  <meta property="og:title" content="Milton Castañeda, CV">
-  <meta property="og:description" content="Soporte de aplicaciones, análisis de logs e incidentes, y ciberseguridad.">
+  <meta property="og:title" content="Milton Castañeda">
+  <meta property="og:description" content="Soporte de aplicaciones, análisis de logs e incidentes, y ciberseguridad. Un CV que se recorre como una calle.">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="https://miltoncastaneda.com">
-
-  <title>Milton Castañeda, CV</title>
+  <meta property="og:image" content="https://miltoncastaneda.com/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://miltoncastaneda.com/">
+  <meta name="description" content="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-es="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-en="Milton Castañeda's CV: application support, logs and incidents, cybersecurity.">
   <link rel="icon" href="icono-m.svg?v=3" type="image/svg+xml">
   <link rel="icon" href="icono-m-32.png?v=3" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="icono-m-180.png?v=3">
-
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23B4CADF'/%3E%3Cpath d='M1 2h2v1h2V2h2v4H1z' fill='%23F6F5EE'/%3E%3Cpath d='M2 4h1v1H2zm3 0h1v1H5z' fill='%2324302B'/%3E%3C/svg%3E">
+  <script src="js/idioma.js"></script>
+  <meta name="theme-color" content="#1F1A2B">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Young+Serif&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=Jersey+15&display=swap" rel="stylesheet">
+  <style>
+    /* Un paseo: un día por Gouda y al siguiente por Jalisco.
+       La calle (canvas) cambia de la tarde a la noche; el CV vive en paneles ciruela
+       con esquinas escalonadas y sombra de bloque, legibles a cualquier hora.
+       Títulos, fechas y cifras en Jersey 15; texto en Figtree. */
+    :root {
+      --plum: rgba(31, 26, 43, 0.93);
+      --plum-solid: #1F1A2B;
+      --ink: #EEE8F5;
+      --soft: #C7BFD6;
+      --muted: #978EAB;
+      --lilac: #C9A8F0;
+      --amber: #F4C27A;
+      --rule: rgba(238, 232, 245, 0.1);
+      --pixel: 'Jersey 15', 'Courier New', monospace;
+      --cut: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    /* idioma: cada texto viene en par, se muestra el del idioma elegido */
+    html[data-ui="es"] [data-lang="en"], html[data-ui="en"] [data-lang="es"] { display: none !important; }
+
+    body {
+      margin: 0;
+      background: #DCD8E4;
+      color: var(--ink);
+      font-family: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      overflow-x: clip;
+    }
+
+    canvas.layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    #far { filter: blur(2.5px) saturate(0.85); }
+    #mid { filter: blur(0.6px); }
+    #glow { filter: blur(12px); mix-blend-mode: screen; image-rendering: auto; }
+
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+    ::selection { background: var(--lilac); color: var(--plum-solid); }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: min(660px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 20vh 0 60vh;
+      pointer-events: none;
+    }
+
+    /* Panel: corte escalonado y sombra de bloque (sin desenfoque) */
+    .card {
+      pointer-events: auto;
+      filter: drop-shadow(0 6px 0 rgba(31, 26, 43, 0.28));
+      margin-bottom: 44vh;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .panel {
+      position: relative;
+      background: var(--plum);
+      clip-path: var(--cut);
+      padding: clamp(1.5rem, 4vw, 2.4rem);
+      box-shadow: inset 0 0 0 2px rgba(238, 232, 245, 0.06), inset 0 2px 0 0 rgba(238, 232, 245, 0.08);
+    }
+
+    h1, h2, h3, .px {
+      font-family: var(--pixel);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      margin: 0;
+    }
+
+    h1 { font-size: clamp(3.4rem, 10vw, 5.6rem); line-height: 0.9; color: var(--ink); }
+    h2 { font-size: 2.6rem; line-height: 1; }
+    h3 { font-size: 2rem; line-height: 1; }
+
+    p { margin: 0 0 0.9rem; }
+    p:last-child { margin-bottom: 0; }
+    a { color: var(--lilac); text-underline-offset: 3px; }
+    strong { color: var(--amber); font-weight: 600; }
+
+    /* Inicio */
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 1rem 0 1.4rem; padding: 0; list-style: none; }
+    .tags li {
+      font-family: var(--pixel);
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--soft);
+      padding: 5px 9px 4px;
+      background: rgba(238, 232, 245, 0.07);
+    }
+    .lead { font-size: 1.15rem; line-height: 1.55; color: var(--ink); }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.5rem; }
+    .links a {
+      font-family: var(--pixel);
+      font-size: 1.25rem;
+      line-height: 1;
+      text-decoration: none;
+      color: var(--plum-solid);
+      background: var(--lilac);
+      padding: 8px 12px 6px;
+      clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+    }
+    .links a:hover { background: var(--amber); }
+    .hint { color: var(--muted); font-size: 0.95rem; margin-top: 1.2rem; }
+
+    /* Quién soy */
+    .about p { color: var(--soft); }
+    .about p:first-of-type { color: var(--ink); font-size: 1.1rem; }
+
+    /* Experiencia */
+    .chapter-title {
+      pointer-events: auto;
+      display: inline-block;
+      margin-bottom: 1.5rem;
+      filter: drop-shadow(0 4px 0 rgba(31, 26, 43, 0.28));
+    }
+    .chapter-title .panel { padding: 0.7rem 1.2rem 0.5rem; }
+    .chapter-title p { color: var(--muted); font-size: 0.95rem; margin-top: 0.3rem; font-family: 'Figtree', sans-serif; }
+
+    .job { margin-bottom: 30vh; }
+    .job:last-child { margin-bottom: 0; }
+
+    .job .panel {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr);
+      gap: 0 1.25rem;
+    }
+
+    .icon { width: 56px; height: 56px; image-rendering: pixelated; shape-rendering: crispEdges; }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.9rem;
+      font-family: var(--pixel);
+      font-size: 1.2rem;
+      line-height: 1;
+      color: var(--muted);
+      margin: 0.35rem 0 0.7rem;
+    }
+
+    .now-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--plum-solid);
+      background: var(--amber);
+      padding: 4px 8px 3px;
+    }
+    .now-badge i {
+      width: 6px; height: 6px; background: var(--plum-solid);
+      animation: blink 1.6s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+
+    .role { color: var(--ink); }
+    .focus { font-family: var(--pixel); font-size: 1.35rem; line-height: 1.1; color: var(--soft); margin: 0.2rem 0 0; }
+    .org { font-weight: 600; color: var(--lilac); margin: 0.5rem 0 1rem; }
+    .job .desc { color: var(--soft); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin: 0 0 1.2rem;
+    }
+    .stats div { background: rgba(238, 232, 245, 0.06); padding: 0.7rem 0.8rem 0.6rem; }
+    .stats b { display: block; font-family: var(--pixel); font-weight: 400; font-size: 2.6rem; line-height: 0.9; color: var(--amber); }
+    .stats span { display: block; font-size: 0.85rem; line-height: 1.3; color: var(--soft); margin-top: 0.35rem; }
+
+    .wins { list-style: none; margin: 0; padding: 0; }
+    .wins li { position: relative; padding-left: 1.3rem; margin-bottom: 0.65rem; color: var(--soft); }
+    .wins li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 6px;
+      height: 6px;
+      background: var(--lilac);
+      box-shadow: 2px 2px 0 rgba(201, 168, 240, 0.35);
+    }
+
+    /* Estudios */
+    #estudios .panel { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 1.25rem; }
+    #estudios h2 { font-size: 1.2rem; color: var(--muted); margin-bottom: 0.4rem; }
+
+    /* Certificaciones */
+    .creds { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: 4px; }
+    .creds li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 1rem; align-items: center; background: rgba(238, 232, 245, 0.05); padding: 0.8rem 0.9rem; }
+    .creds b { display: block; font-family: var(--pixel); font-weight: 400; font-size: 1.7rem; line-height: 1; color: var(--ink); }
+    .creds .soft { display: block; font-size: 0.92rem; color: var(--soft); margin-top: 0.25rem; }
+    .badge { width: 40px; height: 40px; image-rendering: pixelated; shape-rendering: crispEdges; }
+    .cred-links { display: flex !important; flex-wrap: wrap; gap: 4px 12px; margin-top: 0.35rem; font-size: 0.92rem; }
+
+    /* Proyectos */
+    .projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 1.2rem; }
+    .projects article { background: rgba(238, 232, 245, 0.05); padding: 0.9rem 1rem 1rem; }
+    .projects h3 { font-size: 1.45rem; line-height: 1.05; color: var(--ink); display: inline; margin-right: 0.4rem; }
+    .projects p { font-size: 0.95rem; line-height: 1.5; color: var(--soft); margin-top: 0.45rem; }
+    .tag-now { font-family: var(--pixel); font-size: 1rem; line-height: 1; color: var(--plum-solid); background: var(--amber); padding: 2px 6px 1px; vertical-align: 3px; }
+
+    /* Con qué trabajo */
+    .kit { margin: 1.2rem 0 0; display: grid; gap: 4px; }
+    .kit div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; background: rgba(238, 232, 245, 0.05); padding: 0.75rem 0.9rem; }
+    .kit dt { font-family: var(--pixel); font-size: 1.25rem; line-height: 1.1; color: var(--lilac); }
+    .kit dd { margin: 0; color: var(--soft); font-size: 0.97rem; line-height: 1.5; }
+
+    /* Fin del tramo */
+    .end p { color: var(--soft); }
+
+    /* Menú lateral */
+    .side {
+      position: fixed;
+      z-index: 3;
+      left: clamp(14px, 2.4vw, 36px);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .side a {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--pixel);
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 7px 12px 5px 9px;
+      color: var(--soft);
+      text-decoration: none;
+      background: var(--plum);
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .side a:hover, .side a[aria-current="true"] { opacity: 1; color: var(--ink); }
+    .side .dot { width: 6px; height: 6px; background: var(--muted); flex: none; }
+    .side a[aria-current="true"] .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .side .soon { opacity: 0.35; pointer-events: none; }
+    .side .game-link { margin-top: 6px; }
+    .side .game-link a { color: var(--amber); opacity: 0.9; }
+    .side .game-link a:hover, .side .game-link a[aria-current="true"] { color: var(--amber); opacity: 1; }
+    .side .pad { width: 13px; height: 10px; flex: none; image-rendering: pixelated; }
+    .lang b { font-family: var(--pixel); font-weight: 400; font-size: 1.05rem; line-height: 1; }
+
+    /* Controles */
+    .controls {
+      position: fixed;
+      z-index: 3;
+      right: clamp(12px, 2.4vw, 32px);
+      bottom: clamp(12px, 2.4vw, 28px);
+      display: grid;
+      gap: 4px;
+    }
+    .controls button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: var(--plum);
+      color: var(--soft);
+      opacity: 0.75;
+      cursor: pointer;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .controls button:hover, .controls button:focus-visible { opacity: 1; color: var(--amber); }
+    .controls svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
+    .msheet-tools button {
+      width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0;
+      background: rgba(238, 232, 245, 0.07); color: var(--soft); cursor: pointer;
+    }
+    .msheet-tools svg { width: 18px; height: 18px; shape-rendering: crispEdges; }
+    .controls #daynight { margin-bottom: 8px; }
+    #sound[aria-pressed="true"] .s-off, #sound[aria-pressed="false"] .s-on { display: none; }
+    #sound[aria-pressed="true"] { color: var(--amber); opacity: 1; }
+    #city[data-current="gouda"] .c-jalisco, #city[data-current="jalisco"] .c-gouda { display: none; }
+
+    /* Mapa pixel: solo indica la ciudad */
+    .map {
+      position: fixed;
+      z-index: 3;
+      bottom: clamp(12px, 2.4vw, 28px);
+      left: clamp(12px, 2.4vw, 32px);
+      margin: 0;
+      padding: 8px 8px 5px;
+      background: var(--plum);
+      clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+      opacity: 0.86;
+      pointer-events: none;
+    }
+    .map canvas { display: block; width: 160px; height: 80px; image-rendering: pixelated; }
+    .map figcaption { font-family: var(--pixel); font-size: 1.05rem; line-height: 1; color: var(--soft); margin-top: 5px; }
+    @media (max-width: 700px) {
+      .map { padding: 6px 6px 4px; bottom: auto; left: auto; top: 10px; right: 10px; opacity: 0.8; }
+      .map canvas { width: 96px; height: 48px; }
+      .map figcaption { font-size: 0.9rem; }
+    }
+    [hidden] { display: none !important; }
+    #daynight[data-mode="auto"] .m-night, #daynight[data-mode="auto"] .m-day,
+    #daynight[data-mode="night"] .m-auto, #daynight[data-mode="night"] .m-day,
+    #daynight[data-mode="day"] .m-auto, #daynight[data-mode="day"] .m-night { display: none; }
+
+    /* La plaza caminable */
+    /* La plaza vive en un lienzo fijo detrás del CV; el scroll la va revelando */
+    .plaza {
+      position: relative;
+      z-index: 3;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+    }
+    .plaza .pz-hud, .plaza .pz-start, .plaza .pz-card { opacity: var(--pz-ui, 0); }
+    .plaza .pz-start, .plaza .pz-dialog { pointer-events: auto; }
+    .plaza:not(.live) .pz-start { pointer-events: none; }
+    #plaza-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      image-rendering: pixelated;
+      cursor: pointer;
+      touch-action: manipulation;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #plaza-canvas.live { pointer-events: auto; }
+    canvas.layer { transform-origin: 50% 70%; will-change: transform; }
+    #plaza-canvas:focus { outline: none; }
+    #plaza-canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
+    .pz-hud {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .pz-panel {
+      background: var(--plum);
+      clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+      padding: 8px 12px 7px;
+    }
+    .pz-title { font-family: var(--pixel); font-size: 1.7rem; line-height: 1; margin: 0; color: var(--ink); }
+    .pz-info { margin: 3px 0 0; font-size: 0.9rem; line-height: 1.3; color: var(--soft); }
+    .pz-right { text-align: right; }
+    .pz-found { font-family: var(--pixel); font-size: 1.25rem; line-height: 1; color: var(--amber); margin: 0; }
+    .pz-bag { font-size: 0.85rem; line-height: 1.35; color: var(--soft); margin: 4px 0 0; max-width: 240px; }
+    .pz-start {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      display: grid;
+      gap: 4px;
+      justify-items: center;
+      border: 0;
+      padding: 12px 18px 10px;
+      background: var(--plum);
+      color: var(--ink);
+      cursor: pointer;
+      clip-path: var(--cut);
+      font: inherit;
+      max-width: calc(100% - 32px);
+    }
+    .pz-start b { font-family: var(--pixel); font-weight: 400; font-size: 1.6rem; line-height: 1; color: var(--amber); }
+    .pz-start span { font-size: 0.9rem; color: var(--soft); }
+    .pz-start:hover b { color: var(--ink); }
+    .pz-card {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+    }
+    .plaza .pz-card { opacity: var(--pz-card, 0); }
+    .pz-card p { margin: 0; }
+    .pz-card-title { font-family: var(--pixel); font-size: clamp(3.2rem, 10vw, 6.4rem); line-height: 0.9; color: #FFF7E8; text-shadow: 0 5px 0 rgba(31, 26, 43, 0.55); }
+    .pz-card-place { font-family: var(--pixel); font-size: clamp(1.3rem, 3vw, 1.9rem); color: #FFF7E8; text-shadow: 0 3px 0 rgba(31, 26, 43, 0.55); margin-top: 6px !important; }
+    .pz-dialog {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(640px, calc(100% - 28px));
+      background: rgba(31, 26, 43, 0.96);
+      clip-path: var(--cut);
+      padding: 14px 18px 14px;
+      cursor: pointer;
+    }
+    .pz-dialog p { margin: 0; }
+    .pz-who { font-family: var(--pixel); font-size: 1.35rem; line-height: 1; color: var(--lilac); margin-bottom: 6px !important; }
+    .pz-text { font-size: 1.05rem; line-height: 1.5; color: var(--ink); min-height: 1.5em; }
+    .pz-tr { font-size: 0.93rem; line-height: 1.45; color: var(--muted); margin-top: 6px !important; }
+    .pz-next { position: absolute; right: 14px; bottom: 8px; font-family: var(--pixel); font-size: 1.1rem; color: var(--amber); animation: blink 1.2s steps(1) infinite; }
+    .plaza-intro { color: var(--soft); }
+    .contact-list { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 4px; }
+    .contact-list li { color: var(--soft); }
+    .contact-list b { font-family: var(--pixel); font-weight: 400; font-size: 1.2rem; color: var(--muted); display: inline-block; min-width: 5.5rem; }
+
+    .side, .map, #up, #down { opacity: calc(1 - var(--pz, 0) * 1.6); }
+    .near-plaza .side, .near-plaza .map, .near-plaza #up, .near-plaza #down { pointer-events: none; }
+
+    @media (max-width: 1040px) { .side { display: none; } }
+    @media (max-width: 640px) {
+      .pz-title { font-size: 1.25rem; white-space: nowrap; }
+      .pz-found { font-size: 1rem; white-space: nowrap; }
+      .pz-info, .pz-bag { font-size: 0.78rem; }
+      .pz-panel { padding: 6px 8px 5px; }
+      .pz-hud { top: 10px; left: 10px; right: 10px; }
+      .pz-start b { font-size: 1.3rem; }
+      .projects { grid-template-columns: 1fr; }
+      #estudios .panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .job .panel { grid-template-columns: 1fr; }
+      .icon { width: 44px; height: 44px; margin-bottom: 0.6rem; }
+      .stats b { font-size: 2.1rem; }
+      h3 { font-size: 1.75rem; }
+    }
+    /* capas de la calle: se deslizan entre pixeles y la plaza las acerca */
+    canvas.layer { top: 0; left: 0; transform: var(--pz-t, translateY(0)) translateY(var(--sub, 0px)); }
+
+    /* menú del celular */
+    .mbar, .msheet { display: none; }
+    .pz-touch, .pz-stick, .pz-act, .pz-back { display: none; }
+    .touch-only { display: none; }
+    /* pantallas táctiles: el script marca html.touch */
+    html.touch .touch-only { display: inline; }
+    html.touch .mouse-only { display: none !important; }
+    html.touch .plaza.live .pz-touch, html.touch .plaza.live .pz-act, html.touch .plaza.live .pz-back { display: block; }
+    html.touch .plaza .pz-stick { display: block; }
+    html.touch .pz-next { display: none; }
+
+    @media (max-width: 700px) {
+      body { font-size: 15.5px; }
+      main { width: calc(100vw - 56px); }
+      .card { margin-bottom: 34vh; }
+      .panel { padding: 1.3rem 1.15rem 1.2rem; }
+      h1 { font-size: 2.9rem; }
+      h2 { font-size: 2rem; }
+      h3 { font-size: 1.5rem; }
+      .lead { font-size: 1.02rem; }
+      .tags li { font-size: 1rem; }
+      .links a { font-size: 1.1rem; padding: 7px 10px 5px; }
+      .icon { width: 36px; height: 36px; }
+      .focus { font-size: 1.15rem; }
+      .meta { font-size: 1.05rem; }
+      .stats { gap: 3px; }
+      .stats div { padding: 0.55rem 0.5rem 0.5rem; }
+      .stats b { font-size: 1.75rem; }
+      .stats span { font-size: 0.76rem; }
+      .creds li { grid-template-columns: 30px minmax(0, 1fr); gap: 0 0.75rem; padding: 0.7rem; }
+      .badge { width: 30px; height: 30px; }
+      .creds b { font-size: 1.35rem; }
+      .projects article { padding: 0.8rem 0.85rem 0.85rem; }
+      .projects h3 { font-size: 1.25rem; }
+      .kit div { grid-template-columns: 1fr; gap: 0.2rem; padding: 0.65rem 0.75rem; }
+      .kit dt { font-size: 1.15rem; }
+      .kit dd { font-size: 0.92rem; }
+      .chapter-title p { font-size: 0.88rem; }
+      .controls, .side { display: none !important; }
+
+      .mbar {
+        display: block;
+        position: fixed;
+        z-index: 6;
+        left: 50%;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        opacity: calc(1 - var(--pz, 0) * 2.4);
+      }
+      .near-plaza .mbar, .near-plaza .msheet { pointer-events: none; }
+      .mbar-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        padding: 9px 13px 8px;
+        background: var(--plum);
+        color: var(--ink);
+        clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+        cursor: pointer;
+      }
+      .mbar-dots { display: flex; gap: 5px; align-items: center; }
+      .mbar-dots i { width: 6px; height: 6px; background: var(--muted); opacity: 0.6; transition: background 0.3s, opacity 0.3s, box-shadow 0.3s; }
+      .mbar-dots i.on { background: var(--amber); opacity: 1; box-shadow: 0 0 6px var(--amber); }
+      .mbar-dots i.pad { width: 10px; background: var(--amber); opacity: 0.45; }
+      .mbar-dots i.pad.on { opacity: 1; }
+      .mbar-name { font-family: var(--pixel); font-size: 1.05rem; line-height: 1; color: var(--soft); max-width: 9.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 4px; }
+      .mbar-name svg { display: none; }
+
+      .msheet {
+        display: block;
+        position: fixed;
+        z-index: 6;
+        left: 50%;
+        bottom: calc(58px + env(safe-area-inset-bottom));
+        width: min(330px, calc(100vw - 24px));
+        padding: 10px;
+        background: #1F1A2B;
+        clip-path: var(--cut);
+        transform: translate(-50%, 14px);
+        opacity: 0;
+        transition: transform 0.22s ease-out, opacity 0.22s ease-out;
+      }
+      .msheet.open { transform: translate(-50%, 0); opacity: 1; }
+      .msheet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+      .msheet-list button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        padding: 9px 10px 7px;
+        background: rgba(238, 232, 245, 0.04);
+        color: var(--soft);
+        font-family: var(--pixel);
+        font-size: 1.25rem;
+        line-height: 1;
+        text-align: left;
+        cursor: pointer;
+      }
+      .msheet-list .dot { width: 6px; height: 6px; background: var(--muted); flex: none; }
+      .msheet-list .on button { color: var(--ink); background: rgba(238, 232, 245, 0.09); }
+      .msheet-list .on .dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+      .msheet-list .game button { color: var(--amber); margin-top: 4px; }
+      .msheet-list .pad { width: 13px; height: 10px; flex: none; }
+      .msheet-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: 10px; }
+      .msheet-tools { display: flex; gap: 4px; }
+      .msheet .map { position: static; opacity: 1; padding: 0; background: none; clip-path: none; pointer-events: none; }
+      .msheet .map canvas { width: 80px; height: 40px; }
+      .msheet .map figcaption { font-size: 0.8rem; }
+
+      /* la plaza en el celular */
+      .pz-dialog { top: 62px; bottom: auto; padding: 12px 14px 12px; width: calc(100% - 20px); }
+      .pz-text { font-size: 0.98rem; line-height: 1.45; }
+      .pz-tr { font-size: 0.88rem; }
+      .pz-who { font-size: 1.2rem; }
+      .pz-start { bottom: 24%; }
+    }
+
+    /* joystick: aparece donde pones el dedo */
+    .pz-touch { position: absolute; left: 0; top: 16%; bottom: 0; width: 58%; touch-action: none; z-index: 1; pointer-events: auto; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .in-game canvas.layer { visibility: hidden; }
+    .pz-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 2; }
+    /* en reposo se queda abajo a la izquierda para que se vea dónde está */
+    .plaza.live .pz-stick { opacity: 0.7; }
+    .plaza.live .pz-stick.rest { transition: opacity 0.2s, transform 0.28s ease-out; }
+    .plaza.live .pz-stick.on { opacity: 1; }
+    .pz-stick::before {
+      content: '';
+      position: absolute;
+      width: 96px; height: 96px; left: -48px; top: -48px;
+      background: rgba(31, 26, 43, 0.6);
+      box-shadow: inset 0 0 0 3px rgba(238, 232, 245, 0.32);
+      clip-path: polygon(0 24px, 8px 24px, 8px 8px, 24px 8px, 24px 0, calc(100% - 24px) 0, calc(100% - 24px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 24px, 100% 24px, 100% calc(100% - 24px), calc(100% - 8px) calc(100% - 24px), calc(100% - 8px) calc(100% - 8px), calc(100% - 24px) calc(100% - 8px), calc(100% - 24px) 100%, 24px 100%, 24px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 24px), 0 calc(100% - 24px));
+    }
+    .pz-stick i {
+      position: absolute;
+      width: 42px; height: 42px; left: -21px; top: -21px;
+      margin: 0;
+      background: var(--lilac);
+      box-shadow: inset 0 -4px 0 rgba(31, 26, 43, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+      clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px));
+    }
+    .pz-act {
+      position: absolute;
+      z-index: 2;
+      right: 18px;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      width: 78px; height: 78px;
+      border: 0;
+      background: var(--plum);
+      color: var(--amber);
+      font-family: var(--pixel);
+      font-size: 1.25rem;
+      line-height: 1;
+      clip-path: var(--cut);
+      box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25);
+      pointer-events: auto;
+      transition: opacity 0.2s;
+    }
+    .pz-act.dim { opacity: 0.45; }
+    .pz-act:active { transform: translateY(2px); }
+    .pz-back {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%);
+      border: 0;
+      padding: 7px 10px 5px;
+      background: var(--plum);
+      color: var(--soft);
+      font-family: var(--pixel);
+      font-size: 1.05rem;
+      line-height: 1;
+      pointer-events: auto;
+      opacity: var(--pz-ui, 0);
+    }
+    .pz-back svg { width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+    @media (max-width: 420px) { .pz-back { top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); left: auto; right: 22px; transform: none; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
 </head>
 <body>
 
-  <div class="page">
+  <canvas class="layer" id="far" aria-hidden="true"></canvas>
+  <canvas class="layer" id="mid" aria-hidden="true"></canvas>
+  <canvas class="layer" id="near" aria-hidden="true"></canvas>
+  <canvas class="layer" id="dark" aria-hidden="true"></canvas>
+  <canvas class="layer" id="glow" aria-hidden="true"></canvas>
 
-    <header class="top">
-      <a class="home" href="/">Milton Castañeda</a>
-      <nav class="links">
-        <a href="mailto:info@miltoncastaneda.com" data-lang="es">Correo</a>
-        <a href="mailto:info@miltoncastaneda.com" data-lang="en" style="display:none">Email</a>
-        <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a>
-        <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a>
-        <span class="lang-switcher" role="group" aria-label="Idioma / Language">
-          <button data-set-lang="es" aria-pressed="true">es</button>
-          <button data-set-lang="en" aria-pressed="false">en</button>
-        </span>
-      </nav>
-    </header>
+  <nav class="side" data-es-aria="Secciones" data-en-aria="Sections" aria-label="Secciones">
+    <ol>
+      <li><a href="#inicio"><span class="dot"></span><span data-lang="es">Inicio</span><span data-lang="en">Home</span></a></li>
+      <li><a href="#quien-soy"><span class="dot"></span><span data-lang="es">Quién soy</span><span data-lang="en">About</span></a></li>
+      <li><a href="#experiencia"><span class="dot"></span><span data-lang="es">Experiencia</span><span data-lang="en">Experience</span></a></li>
+      <li><a href="#estudios"><span class="dot"></span><span data-lang="es">Estudios</span><span data-lang="en">Education</span></a></li>
+      <li><a href="#certificaciones"><span class="dot"></span><span data-lang="es">Certificaciones</span><span data-lang="en">Certifications</span></a></li>
+      <li><a href="#proyectos"><span class="dot"></span><span data-lang="es">Proyectos</span><span data-lang="en">Projects</span></a></li>
+      <li><a href="#herramientas"><span class="dot"></span><span data-lang="es">Con qué trabajo</span><span data-lang="en">Toolkit</span></a></li>
+      <li><a href="#fin"><span class="dot"></span><span data-lang="es">Contacto</span><span data-lang="en">Contact</span></a></li>
+      <li class="game-link"><a href="#plaza">
+        <svg class="pad" viewBox="0 0 9 7" aria-hidden="true"><path fill="currentColor" d="M1 1h7v1h1v4H8v1H6V6H3v1H1V6H0V2h1zm1 1v1H1v1h1v1h1V4h1V3H3V2zm4 1v1h1V3zm1 1v1h1V4z"/></svg>
+        <span data-lang="es">Juego:</span><span data-lang="en">Game:</span> <span data-city="gouda">Gouda</span><span data-city="jalisco" hidden>GDL</span></a></li>
+    </ol>
+  </nav>
 
-    <section class="hero">
-      <h1>Milton Castañeda</h1>
-      <p class="intro" data-lang="es">Hago soporte de aplicaciones en Stefanini Group: leo logs, sigo incidentes hasta su causa y los explico para que alguien pueda decidir. Estudio Ingeniería en Ciberseguridad en el ITESO y vivo en Guadalajara.</p>
-      <p class="intro" data-lang="en" style="display:none">I do application support at Stefanini Group: I read logs, follow incidents back to their cause and explain them so someone can make a call. I study Cybersecurity Engineering at ITESO and live in Guadalajara.</p>
-
-      <figure class="scene">
-        <canvas id="scene" width="240" height="72" role="img" aria-label="Escena en pixel art: Nala, una perrita blanca, le ladra a un gato que está en un árbol; Chapo, una perrita negra, duerme; y un hámster está junto a un frasco de chocolate."></canvas>
-        <figcaption>
-          <span data-lang="es">Nala le ladra al árbol desde hace diez minutos. El gato no piensa bajar. Chapo ni se enteró, y el hámster ya encontró el chocolate.</span>
-          <span data-lang="en" style="display:none">Nala has been barking at the tree for ten minutes. The cat isn't coming down. Chapo slept through all of it, and the hamster found the chocolate.</span>
-        </figcaption>
-      </figure>
-    </section>
-
-    <section class="block" id="experiencia">
-      <h2 data-lang="es">Experiencia</h2>
-      <h2 data-lang="en" style="display:none">Experience</h2>
-      <div class="items">
-
-        <article class="item">
-          <p class="when"><span data-lang="es">Desde noviembre de 2026, remoto</span><span data-lang="en" style="display:none">Since November 2026, remote</span></p>
-          <h3>Application Support Engineer, Log &amp; Incident Analysis</h3>
-          <p class="where">Stefanini Group</p>
-          <p data-lang="es">Soporte de aplicaciones con enfoque en análisis de logs y de incidentes.</p>
-          <p data-lang="en" style="display:none">Application support focused on log analysis and incident analysis.</p>
-        </article>
-
-        <article class="item">
-          <p class="when"><span data-lang="es">Noviembre de 2025 a octubre de 2026, Guadalajara</span><span data-lang="en" style="display:none">November 2025 to October 2026, Guadalajara</span></p>
-          <h3>Network Support Intern</h3>
-          <p class="where">BANSI S.A.</p>
-          <ul data-lang="es">
-            <li>Una caída de red en cajeros automáticos, sin documentación y con prisa: encontré la causa, la corregí y validé que todo funcionara de punta a punta.</li>
-            <li>Coordiné la migración de más de 100 extensiones VoIP sin cortar el servicio, además de configurar switches y telefonía IP.</li>
-            <li>Escribí scripts en Python y Bash para revisar logs, sacar respaldos e inventariar equipos, y así bajar el tiempo de diagnóstico manual.</li>
-            <li>Administré los puntos de acceso Extreme Networks y monitoreé la conectividad de 6 sedes y más de 200 equipos de red. También hice reportes de ISP y apoyé en el centro de datos.</li>
-          </ul>
-          <ul data-lang="en" style="display:none">
-            <li>An ATM network outage with no documentation and no time: I found the cause, fixed it and validated everything end to end.</li>
-            <li>Coordinated a migration of 100+ VoIP endpoints without a service interruption, and configured switches and IP telephony.</li>
-            <li>Wrote Python and Bash scripts to parse logs, run backups and inventory devices, cutting manual diagnostic time.</li>
-            <li>Managed Extreme Networks access points and monitored connectivity for 6 sites and 200+ network devices. Also produced ISP reports and supported the data center.</li>
-          </ul>
-        </article>
-
-        <article class="item">
-          <p class="when"><span data-lang="es">Mayo a septiembre de 2022, Guadalajara</span><span data-lang="en" style="display:none">May to September 2022, Guadalajara</span></p>
-          <h3>Bilingual Customer Support</h3>
-          <p class="where">TP (Teleperformance)</p>
-          <p data-lang="es">Atención telefónica en inglés a clientes de Estados Unidos. Resolvía problemas de cuenta en la primera llamada cuando se podía, retenía clientes a punto de irse y vendía lo que de verdad les servía.</p>
-          <p data-lang="en" style="display:none">Phone support in English for US customers. I solved account issues on the first call whenever possible, kept customers who were about to leave and sold what actually fit them.</p>
-        </article>
-
+  <main>
+    <section class="card stop" id="inicio">
+      <div class="panel">
+        <h1>Milton<br>Castañeda</h1>
+        <ul class="tags">
+          <li><span data-lang="es">Soporte de aplicaciones</span><span data-lang="en">Application support</span></li>
+          <li><span data-lang="es">Logs e incidentes</span><span data-lang="en">Logs and incidents</span></li>
+          <li><span data-lang="es">Ciberseguridad</span><span data-lang="en">Cybersecurity</span></li>
+        </ul>
+        <p class="lead" data-lang="es">Leo logs, sigo incidentes hasta su causa y los explico para que alguien pueda decidir. Trabajo en Stefanini Group y estudio Ingeniería en Ciberseguridad en el ITESO.</p><p class="lead" data-lang="en">I read logs, follow incidents back to their cause and explain them so someone can make a call. I work at Stefanini Group and study Cybersecurity Engineering at ITESO.</p>
+        <div class="links">
+          <a href="mailto:info@miltoncastaneda.com"><span data-lang="es">Correo</span><span data-lang="en">Email</span></a>
+          <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <p class="hint" data-lang="es"><span data-city="gouda">Hoy la calle amanece en Gouda.</span><span data-city="jalisco" hidden>Hoy la calle amanece en Jalisco.</span> Baja despacio: se va haciendo de noche contigo, y hasta abajo hay una plaza que se camina.</p>
+        <p class="hint" data-lang="en"><span data-city="gouda">Today the street wakes up in Gouda.</span><span data-city="jalisco" hidden>Today the street wakes up in Guadalajara.</span> Scroll slowly: night falls as you go, and at the very bottom there is a square you can walk around.</p>
       </div>
     </section>
 
-    <section class="block">
-      <h2 data-lang="es">Estudios</h2>
-      <h2 data-lang="en" style="display:none">Education</h2>
-      <div class="items">
-        <article class="item">
-          <p class="when"><span data-lang="es">Agosto de 2023 a diciembre de 2027</span><span data-lang="en" style="display:none">August 2023 to December 2027</span></p>
-          <h3 data-lang="es">Ingeniería en Ciberseguridad</h3>
-          <h3 data-lang="en" style="display:none">B.Eng. in Cybersecurity</h3>
-          <p class="where">ITESO, Universidad Jesuita de Guadalajara</p>
-          <p data-lang="es">Promedio de 3.56 sobre 4 y beca académica. Redes empresariales con MPLS, BGP y VRF, Linux, criptografía, análisis forense y seguridad ofensiva y defensiva.</p>
-          <p data-lang="en" style="display:none">GPA 3.56 out of 4 with an academic scholarship. Enterprise networking with MPLS, BGP and VRF, Linux, cryptography, forensics, and offensive and defensive security.</p>
-        </article>
+    <section class="card stop about" id="quien-soy">
+      <div class="panel">
+        <h2 data-lang="es">Quién soy</h2><h2 data-lang="en">About me</h2>
+        <div data-lang="es">
+          <p style="margin-top:1rem">Trabajo donde las cosas fallan: logs, incidentes y redes que hay que entender rápido y documentar bien.</p>
+          <p>Vengo del soporte de red en una institución financiera, automatizo con Python y Bash, y me muevo en Linux y Windows. Vivo en Guadalajara con Nala, Chapo y un hámster que tiene su propio frasco de chocolate. Por eso esta calle amanece un día en Jalisco, que es mi casa, y al siguiente en Gouda, porque estoy aprendiendo neerlandés.</p>
+        </div>
+        <div data-lang="en">
+          <p style="margin-top:1rem">I work where things break: logs, incidents and networks that need to be understood fast and documented well.</p>
+          <p>I come from network support at a financial institution, I automate with Python and Bash, and I work across Linux and Windows. I live in Guadalajara with Nala, Chapo and a hamster that owns a jar of chocolate spread. That is why this street wakes up one day in Jalisco, my home, and the next in Gouda, because I am learning Dutch.</p>
+        </div>
       </div>
     </section>
 
-    <section class="block">
-      <h2 data-lang="es">Certificaciones</h2>
-      <h2 data-lang="en" style="display:none">Certifications</h2>
-      <div class="items">
+    <section class="stop" id="experiencia" style="margin-bottom:44vh">
+      <div class="chapter-title">
+        <div class="panel">
+          <h2 data-lang="es">Experiencia</h2><h2 data-lang="en">Experience</h2>
+          <p data-lang="es">Tres paradas, cada una con su farol.</p><p data-lang="en">Three stops, each with its own lamp.</p>
+        </div>
+      </div>
+
+      <article class="card job now" data-lamp>
+        <div class="panel">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1" y="2" width="14" height="10" fill="#3B3350"/>
+            <rect x="2" y="3" width="12" height="8" fill="#141019"/>
+            <rect x="3" y="4" width="5" height="1" fill="#8FD6A5"/>
+            <rect x="9" y="4" width="3" height="1" fill="#4A4160"/>
+            <rect x="3" y="6" width="3" height="1" fill="#4A4160"/>
+            <rect x="7" y="6" width="5" height="1" fill="#F4C27A"/>
+            <rect x="3" y="8" width="6" height="1" fill="#E0727F"/>
+            <rect x="10" y="8" width="2" height="1" fill="#4A4160"/>
+            <rect x="3" y="9" width="1" height="1" fill="#EEE8F5"/>
+            <rect x="6" y="12" width="4" height="2" fill="#3B3350"/>
+            <rect x="4" y="14" width="8" height="1" fill="#3B3350"/>
+          </svg>
+          <div>
+            <h3 class="role">Application Support Engineer</h3>
+            <p class="focus">Log &amp; Incident Analysis</p>
+            <div class="meta"><span class="now-badge"><i></i><span data-lang="es">Ahora</span><span data-lang="en">Now</span></span><span data-lang="es">Desde noviembre de 2026</span><span data-lang="en">Since November 2026</span><span data-lang="es">Remoto</span><span data-lang="en">Remote</span></div>
+            <p class="org">Stefanini Group</p>
+            <p class="desc" data-lang="es">Soporte de aplicaciones con enfoque en <strong>análisis de logs e incidentes</strong>: encontrar qué pasó, por qué pasó y cómo evitar que se repita.</p><p class="desc" data-lang="en">Application support focused on <strong>log and incident analysis</strong>: finding what happened, why it happened and how to keep it from happening again.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card job" data-lamp>
+        <div class="panel">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="3" y="1" width="10" height="14" fill="#5A6A86"/>
+            <rect x="4" y="2" width="8" height="5" fill="#141019"/>
+            <rect x="5" y="3" width="4" height="1" fill="#8FD6A5"/>
+            <rect x="5" y="5" width="6" height="1" fill="#4A4160"/>
+            <rect x="4" y="8" width="5" height="1" fill="#141019"/>
+            <rect x="10" y="8" width="2" height="1" fill="#F4C27A"/>
+            <rect x="4" y="10" width="1" height="1" fill="#DCD8E4"/><rect x="6" y="10" width="1" height="1" fill="#DCD8E4"/><rect x="8" y="10" width="1" height="1" fill="#DCD8E4"/>
+            <rect x="4" y="12" width="1" height="1" fill="#DCD8E4"/><rect x="6" y="12" width="1" height="1" fill="#DCD8E4"/><rect x="8" y="12" width="1" height="1" fill="#DCD8E4"/>
+            <rect x="10" y="10" width="2" height="3" fill="#3B3350"/>
+            <rect x="2" y="15" width="12" height="1" fill="#3B3350"/>
+          </svg>
+          <div>
+            <h3 class="role">Network Support Intern</h3>
+            <p class="focus" data-lang="es">Soporte de red y seguridad perimetral</p><p class="focus" data-lang="en">Network support and perimeter security</p>
+            <div class="meta"><span data-lang="es">Nov 2025 a oct 2026</span><span data-lang="en">Nov 2025 to Oct 2026</span><span>Guadalajara</span></div>
+            <p class="org">BANSI S.A.</p>
+            <div class="stats">
+              <div><b>200+</b><span data-lang="es">equipos de red</span><span data-lang="en">network devices</span></div>
+              <div><b>6</b><span data-lang="es">sedes monitoreadas</span><span data-lang="en">monitored sites</span></div>
+              <div><b>100+</b><span data-lang="es">extensiones VoIP migradas</span><span data-lang="en">VoIP extensions migrated</span></div>
+            </div>
+            <ul class="wins" data-lang="es">
+              <li>Una caída de red en cajeros automáticos, sin documentación y con prisa: <strong>encontré la causa, la corregí y validé todo</strong> de punta a punta.</li>
+              <li>Migré más de 100 extensiones VoIP <strong>sin cortar el servicio</strong>, además de configurar switches y telefonía IP.</li>
+              <li>Escribí scripts en Python y Bash para revisar logs, sacar respaldos e inventariar equipos, y así <strong>bajar el diagnóstico manual</strong>.</li>
+              <li>Administré los puntos de acceso Extreme Networks, hice reportes de ISP y apoyé en el centro de datos.</li>
+            </ul>
+            <ul class="wins" data-lang="en">
+              <li>An ATM network outage, with no documentation and no time to spare: <strong>I found the cause, fixed it and validated everything</strong> end to end.</li>
+              <li>Migrated more than 100 VoIP extensions <strong>without a service outage</strong>, and configured switches and IP telephony.</li>
+              <li>Wrote Python and Bash scripts to review logs, take backups and inventory devices, <strong>cutting down manual diagnosis</strong>.</li>
+              <li>Managed the Extreme Networks access points, prepared ISP reports and supported the data center.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card job" data-lamp>
+        <div class="panel">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="4" y="2" width="8" height="1" fill="#6E5180"/>
+            <rect x="3" y="3" width="1" height="5" fill="#6E5180"/>
+            <rect x="12" y="3" width="1" height="5" fill="#6E5180"/>
+            <rect x="1" y="7" width="3" height="5" fill="#3B3350"/>
+            <rect x="12" y="7" width="3" height="5" fill="#3B3350"/>
+            <rect x="2" y="8" width="1" height="3" fill="#C9A8F0"/>
+            <rect x="13" y="8" width="1" height="3" fill="#C9A8F0"/>
+            <rect x="3" y="12" width="1" height="2" fill="#6E5180"/>
+            <rect x="4" y="13" width="3" height="1" fill="#6E5180"/>
+            <rect x="7" y="12" width="2" height="2" fill="#F4C27A"/>
+          </svg>
+          <div>
+            <h3 class="role">Bilingual Customer Support</h3>
+            <p class="focus" data-lang="es">Retención y ventas</p><p class="focus" data-lang="en">Retention and sales</p>
+            <div class="meta"><span data-lang="es">May a sep 2022</span><span data-lang="en">May to Sep 2022</span><span>Guadalajara</span></div>
+            <p class="org">TP (Teleperformance)</p>
+            <p class="desc" data-lang="es">Atención telefónica en inglés a clientes de Estados Unidos: <strong>resolver a la primera</strong>, retener a quien se quería ir y vender lo que de verdad le servía. Ahí aprendí a explicar lo técnico con calma.</p><p class="desc" data-lang="en">Phone support in English for customers in the United States: <strong>solving it on the first call</strong>, keeping customers who wanted to leave and selling what actually helped them. That is where I learned to explain technical things calmly.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card stop" id="estudios" data-lamp>
+      <div class="panel">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="1" y="5" width="14" height="1" fill="#C9A8F0"/><rect x="3" y="4" width="10" height="1" fill="#C9A8F0"/><rect x="5" y="3" width="6" height="1" fill="#C9A8F0"/><rect x="7" y="2" width="2" height="1" fill="#C9A8F0"/>
+          <rect x="3" y="6" width="10" height="1" fill="#8A6FB8"/><rect x="5" y="7" width="6" height="1" fill="#8A6FB8"/>
+          <rect x="4" y="7" width="1" height="4" fill="#6E5180"/><rect x="11" y="7" width="1" height="4" fill="#6E5180"/><rect x="5" y="11" width="6" height="1" fill="#6E5180"/>
+          <rect x="13" y="6" width="1" height="5" fill="#F4C27A"/><rect x="12" y="11" width="3" height="2" fill="#F4C27A"/>
+        </svg>
+        <div>
+          <h2 data-lang="es">Estudios</h2><h2 data-lang="en">Education</h2>
+          <h3 class="role" data-lang="es">Ingeniería en Ciberseguridad</h3><h3 class="role" data-lang="en">B.Eng. in Cybersecurity</h3>
+          <div class="meta"><span data-lang="es">Ago 2023 a dic 2027</span><span data-lang="en">Aug 2023 to Dec 2027</span><span>Guadalajara</span></div>
+          <p class="org">ITESO, Universidad Jesuita de Guadalajara</p>
+          <p class="desc" data-lang="es">Promedio de 3.56 sobre 4 y beca académica. Redes empresariales con MPLS, BGP y VRF, Linux, criptografía, análisis forense y seguridad ofensiva y defensiva.</p><p class="desc" data-lang="en">GPA 3.56 out of 4 with an academic scholarship. Enterprise networking with MPLS, BGP and VRF, Linux, cryptography, forensics, and offensive and defensive security.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stop" id="certificaciones" data-lamp>
+      <div class="panel">
+        <h2 data-lang="es">Certificaciones</h2><h2 data-lang="en">Certifications</h2>
         <ul class="creds">
-          <li><strong>eJPTv2</strong>, INE Security <span class="soft" data-lang="es">(abril de 2026)</span><span class="soft" data-lang="en" style="display:none">(April 2026)</span></li>
-          <li><strong>Fortinet NSE 1 y NSE 2</strong> <span class="soft" data-lang="es">(octubre de 2026,</span><span class="soft" data-lang="en" style="display:none">(October 2026,</span> <a href="https://www.credly.com/earner/earned/badge/071974cd-3064-454a-a83f-d88bd78e6a74" target="_blank" rel="noopener">NSE 1</a>, <a href="https://www.credly.com/earner/earned/badge/539afbf9-ba85-4499-84f5-83f56f8d5177" target="_blank" rel="noopener">NSE 2</a><span class="soft">)</span></li>
-          <li><strong>CompTIA Security+</strong> <span class="soft" data-lang="es">en preparación, para el primer trimestre de 2027</span><span class="soft" data-lang="en" style="display:none">in progress, expected Q1 2027</span></li>
-          <li><strong>ISC² Candidate</strong></li>
+          <li>
+            <svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="6" fill="#3B3350"/><rect x="2" y="2" width="6" height="4" fill="#141019"/><rect x="3" y="3" width="1" height="1" fill="#8FD6A5"/><rect x="4" y="4" width="1" height="1" fill="#8FD6A5"/><rect x="3" y="5" width="1" height="1" fill="#8FD6A5"/><rect x="5" y="5" width="2" height="1" fill="#EEE8F5"/><rect x="3" y="8" width="4" height="1" fill="#3B3350"/></svg>
+            <div><b>eJPTv2</b><span class="soft" data-lang="es">INE Security, abril de 2026</span><span class="soft" data-lang="en">INE Security, April 2026</span></div>
+          </li>
+          <li>
+            <svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="2" y="1" width="6" height="1" fill="#E0727F"/><rect x="1" y="2" width="8" height="4" fill="#E0727F"/><rect x="2" y="6" width="6" height="1" fill="#E0727F"/><rect x="3" y="7" width="4" height="1" fill="#E0727F"/><rect x="4" y="8" width="2" height="1" fill="#E0727F"/><rect x="3" y="3" width="4" height="2" fill="#F6D9DD"/><rect x="4" y="2" width="2" height="1" fill="#F6D9DD"/></svg>
+            <div><b>Fortinet NSE 1 <span data-lang="es">y</span><span data-lang="en">and</span> NSE 2</b><span class="soft" data-lang="es">Fortinet, octubre de 2026</span><span class="soft" data-lang="en">Fortinet, October 2026</span>
+              <span class="cred-links"><a href="https://www.credly.com/earner/earned/badge/071974cd-3064-454a-a83f-d88bd78e6a74" target="_blank" rel="noopener"><span data-lang="es">Insignia NSE 1</span><span data-lang="en">NSE 1 badge</span></a><a href="https://www.credly.com/earner/earned/badge/539afbf9-ba85-4499-84f5-83f56f8d5177" target="_blank" rel="noopener"><span data-lang="es">Insignia NSE 2</span><span data-lang="en">NSE 2 badge</span></a></span></div>
+          </li>
+          <li>
+            <svg class="badge" viewBox="0 0 10 10" aria-hidden="true"><rect x="3" y="1" width="4" height="1" fill="#F4C27A"/><rect x="2" y="2" width="6" height="4" fill="#F4C27A"/><rect x="3" y="6" width="4" height="1" fill="#F4C27A"/><rect x="4" y="3" width="2" height="2" fill="#B98A24"/><rect x="2" y="7" width="2" height="3" fill="#8A6FB8"/><rect x="6" y="7" width="2" height="3" fill="#8A6FB8"/></svg>
+            <div><b>ISC² Candidate</b><span class="soft" data-lang="es">ISC²</span><span class="soft" data-lang="en">ISC²</span></div>
+          </li>
         </ul>
       </div>
     </section>
 
-    <section class="block">
-      <h2 data-lang="es">Proyectos</h2>
-      <h2 data-lang="en" style="display:none">Projects</h2>
-      <div class="items projects">
-        <article>
-          <h3 data-lang="es">Cadena de custodia digital</h3>
-          <h3 data-lang="en" style="display:none">Digital chain of custody</h3>
-          <p data-lang="es">En desarrollo. Une alertas de SIEM, verificación criptográfica de integridad y llaves en la nube (KMS y S3 Object Lock) para que la evidencia no se pueda alterar sin que se note.</p>
-          <p data-lang="en" style="display:none">In progress. It combines SIEM alerts, cryptographic integrity checks and cloud keys (KMS and S3 Object Lock) so evidence can't be altered without it showing.</p>
-        </article>
-        <article>
-          <h3 data-lang="es">Servidores Linux endurecidos</h3>
-          <h3 data-lang="en" style="display:none">Hardened Linux servers</h3>
-          <p data-lang="es">Rocky Linux desde cero con SELinux, Firewalld y SSH por llaves, monitoreo con Wazuh y Zabbix con Grafana, y respaldos que se validan solos.</p>
-          <p data-lang="en" style="display:none">Rocky Linux from scratch with SELinux, Firewalld and key-based SSH, monitoring with Wazuh and Zabbix with Grafana, and backups that validate themselves.</p>
-        </article>
-        <article>
-          <h3 data-lang="es">Laboratorio de pentesting</h3>
-          <h3 data-lang="en" style="display:none">Pentesting lab</h3>
-          <p data-lang="es">Cuatro máquinas en una red segmentada con DMZ. Entré con Drupalgeddon2, escalé privilegios por SUID, pivoteé con un proxy SOCKS y crackeé hashes.</p>
-          <p data-lang="en" style="display:none">Four machines on a segmented network with a DMZ. I got in with Drupalgeddon2, escalated through SUID, pivoted with a SOCKS proxy and cracked hashes.</p>
-        </article>
-        <article>
-          <h3>Wazuh con Sysmon</h3>
-          <p data-lang="es">Detección de procesos y análisis de eventos en Windows, incluido el pleito con auditpol en sistemas que no están en inglés.</p>
-          <p data-lang="en" style="display:none">Process detection and event analysis on Windows, including the fight with auditpol on non-English systems.</p>
-        </article>
+    <section class="card stop" id="proyectos" data-lamp>
+      <div class="panel">
+        <h2 data-lang="es">Proyectos</h2><h2 data-lang="en">Projects</h2>
+        <div class="projects">
+          <article>
+            <h3 data-lang="es">Cadena de custodia digital</h3><h3 data-lang="en">Digital chain of custody</h3>
+            <span class="tag-now" data-lang="es">En desarrollo</span><span class="tag-now" data-lang="en">In progress</span>
+            <p data-lang="es">Evidencia que no se puede alterar sin que se note: alertas de SIEM, verificación criptográfica y llaves en la nube.</p><p data-lang="en">Evidence that cannot be altered without anyone noticing: SIEM alerts, cryptographic integrity checks and cloud keys.</p>
+          </article>
+          <article>
+            <h3 data-lang="es">Servidores Linux endurecidos</h3><h3 data-lang="en">Hardened Linux servers</h3>
+            <p data-lang="es">Rocky Linux desde cero con SELinux y SSH por llaves, monitoreo con Wazuh, Zabbix y Grafana.</p><p data-lang="en">Rocky Linux from scratch with SELinux and key-based SSH, monitored with Wazuh, Zabbix and Grafana.</p>
+          </article>
+          <article>
+            <h3 data-lang="es">Laboratorio de pentesting</h3><h3 data-lang="en">Pentesting lab</h3>
+            <p data-lang="es">Red segmentada con DMZ: entrada por Drupalgeddon2, escalada por SUID y pivoteo con un proxy SOCKS.</p><p data-lang="en">A segmented network with a DMZ: in through Drupalgeddon2, privilege escalation via SUID and pivoting through a SOCKS proxy.</p>
+          </article>
+          <article>
+            <h3>Wazuh + Sysmon</h3>
+            <p data-lang="es">Detección de procesos en Windows, incluido el pleito con auditpol en sistemas que no están en inglés.</p><p data-lang="en">Process detection on Windows, including the fight with auditpol on systems that are not in English.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="block">
-      <h2 data-lang="es">Con qué trabajo</h2>
-      <h2 data-lang="en" style="display:none">What I work with</h2>
-      <div class="items">
-        <p data-lang="es"><strong>Seguridad y monitoreo:</strong> Wazuh, Zabbix, Grafana, Wireshark, Nmap y Metasploit.</p>
-        <p data-lang="en" style="display:none"><strong>Security and monitoring:</strong> Wazuh, Zabbix, Grafana, Wireshark, Nmap and Metasploit.</p>
-        <p data-lang="es"><strong>Sistemas y redes:</strong> Linux (Rocky y Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP y Extreme Networks.</p>
-        <p data-lang="en" style="display:none"><strong>Systems and networks:</strong> Linux (Rocky and Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP and Extreme Networks.</p>
-        <p data-lang="es"><strong>Código:</strong> Python, Bash, SQL, C y Git.</p>
-        <p data-lang="en" style="display:none"><strong>Code:</strong> Python, Bash, SQL, C and Git.</p>
-        <p data-lang="es"><strong>Idiomas:</strong> español nativo, inglés profesional y un neerlandés que va empezando.</p>
-        <p data-lang="en" style="display:none"><strong>Languages:</strong> native Spanish, professional English and some beginner Dutch.</p>
+    <section class="card stop" id="herramientas" data-lamp>
+      <div class="panel">
+        <h2 data-lang="es">Con qué trabajo</h2><h2 data-lang="en">What I work with</h2>
+        <dl class="kit">
+          <div><dt><span data-lang="es">Seguridad y monitoreo</span><span data-lang="en">Security and monitoring</span></dt><dd><span data-lang="es">Wazuh, Zabbix, Grafana, Wireshark, Nmap y Metasploit.</span><span data-lang="en">Wazuh, Zabbix, Grafana, Wireshark, Nmap and Metasploit.</span></dd></div>
+          <div><dt><span data-lang="es">Sistemas y redes</span><span data-lang="en">Systems and networks</span></dt><dd><span data-lang="es">Linux (Rocky y Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP y Extreme Networks.</span><span data-lang="en">Linux (Rocky and Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP and Extreme Networks.</span></dd></div>
+          <div><dt><span data-lang="es">Código</span><span data-lang="en">Code</span></dt><dd><span data-lang="es">Python, Bash, SQL, C y Git.</span><span data-lang="en">Python, Bash, SQL, C and Git.</span></dd></div>
+          <div><dt><span data-lang="es">Idiomas</span><span data-lang="en">Languages</span></dt><dd><span data-lang="es">español nativo, inglés profesional y un neerlandés que va empezando.</span><span data-lang="en">native Spanish, professional English and some beginner Dutch.</span></dd></div>
+        </dl>
       </div>
     </section>
 
-    <footer class="end">
-      <p data-lang="es">Hecho a mano en Guadalajara. Si quieres platicar, escríbeme a <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a>.</p>
-      <p data-lang="en" style="display:none">Made by hand in Guadalajara. If you'd like to talk, write to <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a>.</p>
-    </footer>
+    <section class="card stop end" id="fin">
+      <div class="panel">
+        <h2 data-lang="es">Al final de la calle, la plaza</h2><h2 data-lang="en">At the end of the street, a square</h2>
+        <p style="margin-top:1rem" data-lang="es">Abajo está <span data-city="gouda">el Markt de Gouda, con su ayuntamiento</span><span data-city="jalisco" hidden>la glorieta de la Minerva, en Guadalajara</span>. Se camina: hay vecinos que platican, puestos y algunos secretos. La hora y el clima son los de allá, ahorita.</p>
+        <p style="margin-top:1rem" data-lang="en">Down below is <span data-city="gouda">the Markt in Gouda, with its city hall</span><span data-city="jalisco" hidden>the Minerva roundabout in Guadalajara</span>. You can walk around it: there are neighbors to talk to, food stalls and a few secrets. The time and the weather are the real ones over there, right now.</p>
+        <p data-lang="es">Si prefieres ir directo al grano:</p><p data-lang="en">If you would rather get straight to the point:</p>
+        <ul class="contact-list">
+          <li><b><span data-lang="es">Correo</span><span data-lang="en">Email</span></b> <a href="mailto:info@miltoncastaneda.com">info@miltoncastaneda.com</a></li>
+          <li><b>LinkedIn</b> <a href="https://www.linkedin.com/in/4d494c4c45/" target="_blank" rel="noopener">linkedin.com/in/4d494c4c45</a></li>
+          <li><b>GitHub</b> <a href="https://github.com/miltoncastaneda04" target="_blank" rel="noopener">github.com/miltoncastaneda04</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
+  <canvas id="plaza-canvas" tabindex="0" data-es-aria="Plaza en pixel. Flechas o WASD para caminar, Shift para correr, E para hablar con quien tengas cerca. Escape para salir." data-en-aria="Pixel square. Arrows or WASD to walk, Shift to run, E to talk to whoever is nearby. Escape to leave." aria-label="Plaza en pixel"></canvas>
+  <section class="plaza" id="plaza" data-es-aria="La plaza, para caminar" data-en-aria="The square, to walk around" aria-label="La plaza, para caminar">
+    <div class="pz-hud">
+      <div class="pz-panel"><p class="pz-title"></p><p class="pz-info"></p></div>
+      <div class="pz-panel pz-right"><p class="pz-found"></p><p class="pz-bag" hidden></p></div>
+    </div>
+    <div class="pz-touch" aria-hidden="true"></div>
+    <div class="pz-stick" aria-hidden="true"><i></i></div>
+    <div class="pz-card" aria-hidden="true"><p class="pz-card-title"></p><p class="pz-card-place"></p></div>
+    <button class="pz-start" type="button">
+      <b><span data-lang="es">Caminar por la plaza</span><span data-lang="en">Walk around the square</span></b>
+      <span class="how mouse-only" data-lang="es">Flechas o WASD para caminar, Shift para correr y E para hablar.</span><span class="how mouse-only" data-lang="en">Arrows or WASD to walk, Shift to run and E to talk.</span>
+    <span class="how touch-only" data-lang="es">Pon el dedo a la izquierda para caminar y toca Hablar cerca de alguien.</span><span class="how touch-only" data-lang="en">Put a finger on the left to walk, and tap Talk next to someone.</span>
+    </button>
+    <div class="pz-dialog" role="dialog" aria-live="polite" hidden>
+      <p class="pz-who"></p>
+      <p class="pz-text"></p>
+      <p class="pz-tr"></p>
+      <span class="pz-next" aria-hidden="true">E</span>
+    </div>
+    <button class="pz-act dim" type="button">Hablar</button>
+    <button class="pz-back" type="button" data-es-aria="Volver al CV" data-en-aria="Back to the CV" aria-label="Volver al CV"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 1h1v1h1v1h1v1h1v1H6v3H3V5H1V4h1V3h1V2h1z"/></svg>CV</button>
+  </section>
+
+  <figure class="map" data-es-aria="Mapa: dónde está la calle hoy" data-en-aria="Map: where the street is today" aria-label="Mapa">
+    <canvas id="mapa" width="80" height="40" aria-hidden="true"></canvas>
+    <figcaption><span data-city="gouda"><span data-lang="es">Gouda, Países Bajos</span><span data-lang="en">Gouda, Netherlands</span></span><span data-city="jalisco" hidden>Guadalajara, Jalisco</span></figcaption>
+  </figure>
+
+  <div class="controls">
+    <button id="lang" class="lang" type="button" aria-label="Read in English"><b>EN</b></button>
+    <button id="city" aria-label="Cambiar de ciudad" title="Cambiar de ciudad">
+      <svg class="c-gouda" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v1h1v1h1v1h1v6H1V3h1V2h1V1h1zM3 5v4h3V5z"/></svg>
+      <svg class="c-jalisco" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v5H4zM1 2h1v2h1v1H2V4H1zm6 0h1v2H7v1H6V4h1zM0 5h1v1h1v1h5V6h1V5h1v2H8v1H1V7H0zM2 8h5v1H2z"/></svg>
+    </button>
+    <button id="sound" aria-pressed="false" aria-label="Sonido apagado" title="Prender sonido">
+      <svg class="s-on" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h1V2h1V1h1v7H5V7H4V6H1V3zm4 0h1v3H7zM8 1h1v1H8zm0 6h1v1H8z"/></svg>
+      <svg class="s-off" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 3h1V2h1V1h1v7H5V7H4V6H1V3zm4 0h1v1h1v1H7v1h1v1H7V6H6V5h1V4H6V3z"/></svg>
+    </button>
+    <button id="daynight" data-mode="auto" aria-label="Hora del día: automática según el scroll" title="Hora: automática">
+      <svg class="m-auto" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1h1v1h1v5H7v1H6v1H3V8H2V7H1V2h1V1h1zm0 2v5h1V2z"/></svg>
+      <svg class="m-night" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v1H4v1H3v5h1v1h2v1H3V8H2V7H1V2h1V1h1z"/></svg>
+      <svg class="m-day" viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 0h1v2H4zM0 4h2v1H0zm7 0h2v1H7zM4 7h1v2H4zM3 2h3v1h1v3H6v1H3V6H2V3h1z"/></svg>
+    </button>
+    <button id="up" aria-label="Parada anterior" data-es-aria="Parada anterior" data-en-aria="Previous stop">
+      <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M4 1h1v1h1v1h1v1h1v1H6v3H3V5H1V4h1V3h1V2h1z"/></svg>
+    </button>
+    <button id="down" aria-label="Siguiente parada" data-es-aria="Siguiente parada" data-en-aria="Next stop">
+      <svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 1h3v3h2v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4h2z"/></svg>
+    </button>
   </div>
 
-  <script src="assets/scene.js"></script>
-  <script src="assets/script.js"></script>
+  <script src="js/kit.js"></script>
+  <script src="js/gouda.js"></script>
+  <script src="js/escenas-jalisco.js"></script>
+  <script src="js/jalisco.js"></script>
+  <script src="js/calle.js"></script>
+  <script src="js/plaza-kit.js"></script>
+  <script src="js/plaza-jalisco.js"></script>
+  <script src="js/plaza-gouda.js"></script>
+  <script src="js/sonido.js"></script>
+  <script src="js/plaza.js"></script>
+  <script src="js/movil.js"></script>
 </body>
 </html>
