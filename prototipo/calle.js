@@ -5,7 +5,8 @@
 {
   const MC = window.MC;
   const { cat, CHAPO, HAMSTER, JAR, BENCH, shadow, hash } = MC;
-  const PX = 4;
+  // en el celular el pixel es más chico para que quepa más calle
+  let PX = innerWidth < 700 ? 3 : 4;
   const FACADE_H = 66;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -53,21 +54,26 @@
   /* ---------- composición ---------- */
 
   function layout() {
+    PX = innerWidth < 700 ? 3 : 4;
     S.W = Math.ceil(innerWidth / PX);
-    S.H = Math.ceil(innerHeight / PX);
+    // dos renglones de más para deslizar la calle entre pixeles mientras haces scroll
+    S.H = Math.ceil(innerHeight / PX) + 2;
     for (const l of Object.values(layers)) {
       l.c.width = S.W; l.c.height = S.H;
+      l.c.style.width = S.W * PX + 'px'; l.c.style.height = S.H * PX + 'px';
       l.x.imageSmoothingEnabled = false;
     }
     S.worldH = Math.ceil(document.documentElement.scrollHeight / PX);
     document.body.style.background = T.bg;
 
-    const panel = Math.min(660, innerWidth - 32);
-    const margin = Math.min(72, (innerWidth - panel) / 2);
+    const mainEl = document.querySelector('main');
+    const panel = mainEl ? mainEl.getBoundingClientRect().width : Math.min(660, innerWidth - 32);
+    const small = innerWidth < 700;
+    const margin = small ? 4 : Math.min(72, (innerWidth - panel) / 2);
     const pathW = Math.ceil((panel + margin * 2) / PX);
     S.pathX0 = Math.floor((S.W - pathW) / 2);
     S.pathX1 = S.pathX0 + pathW;
-    const walk = 22;
+    const walk = small ? 8 : 22;
     S.zone.L = S.pathX0 - 3 - walk;
     S.zone.R = S.pathX1 + 3 + walk;
     S.lane.L = S.pathX0 - 3 - walk / 2;
@@ -417,9 +423,27 @@
   /* ---------- ciclo ---------- */
 
   function frame() {
-    // con la plaza ya puesta encima, la calle no necesita dibujarse
-    if (MC.plaza && MC.plaza.p >= 1) { S.t++; return; }
-    S.sy = scrollY / PX;
+    tick();
+    render();
+  }
+
+  // dibujar: la parte entera del scroll alinea los pixeles, la fracción desliza los lienzos
+  let lastY = -1;
+  function render() {
+    lastY = scrollY;
+    if (MC.plaza && MC.plaza.pv >= 1 && MC.plaza.p >= 1) return;
+    S.sy = Math.floor(scrollY / PX);
+    const sub = scrollY - S.sy * PX;
+    for (const l of Object.values(layers)) l.c.style.setProperty('--sub', (-sub).toFixed(2) + 'px');
+    T.far(layers.far.x, S);
+    drawMid(layers.mid.x);
+    drawNear(layers.near.x);
+    drawLight(layers.dark.x, layers.glow.x);
+  }
+
+  function tick() {
+    if (MC.plaza && MC.plaza.pv >= 1 && MC.plaza.p >= 1) { S.t++; return; }
+    S.sy = Math.floor(scrollY / PX);
     const target = nightTarget();
     S.night += (target - S.night) * (reduce ? 1 : 0.06);
     if (Math.abs(target - S.night) < 0.002) S.night = target;
@@ -434,10 +458,6 @@
       if (m) MC.sound.music('mariachi', Math.max(0, 1 - Math.abs(S.scr(m.y) - S.H / 2) / (S.H * 0.8)));
       else MC.sound.music(null);
     }
-    T.far(layers.far.x, S);
-    drawMid(layers.mid.x);
-    drawNear(layers.near.x);
-    drawLight(layers.dark.x, layers.glow.x);
     S.t++;
   }
 
@@ -445,6 +465,7 @@
   function loop(ms) {
     if (!running) return;
     if (ms - last >= 33) { last = ms; frame(); }
+    else if (scrollY !== lastY) render();
     requestAnimationFrame(loop);
   }
 
@@ -566,13 +587,42 @@
     stops.forEach((s, i) => { if (absTop(s) <= middle) idx = i; });
     return idx;
   };
-  // ir a una parada: centrada en pantalla; la plaza, hasta el fondo
+  // Viaje lento y elegante: arranca y llega despacito, dura según la distancia.
+  // Si tocas el trackpad o la pantalla a medio viaje, se detiene y te deja el control.
+  let trip = null;
+  const html = document.documentElement;
+  const easeInOut = (t) => (t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2) * 0.35 + (t < 0.5 ? 4 * t ** 3 : 1 - Math.pow(-2 * t + 2, 3) / 2) * 0.65;
+  function endTrip() { if (!trip) return; cancelAnimationFrame(trip.raf); trip = null; html.style.scrollBehavior = ''; }
+  for (const ev of ['wheel', 'touchstart', 'keydown', 'mousedown']) addEventListener(ev, (e) => { if (trip && !(e.target.closest && e.target.closest('.side, .mbar, .msheet'))) endTrip(); }, { passive: true });
+  function travel(y, cine) {
+    const max = html.scrollHeight - innerHeight;
+    y = clamp(y, 0, max);
+    if (reduce) { html.style.scrollBehavior = 'auto'; scrollTo(0, y); html.style.scrollBehavior = ''; return; }
+    endTrip();
+    const y0 = scrollY, dy = y - y0;
+    if (Math.abs(dy) < 2) return;
+    const dur = cine ? clamp(1800 + Math.sqrt(Math.abs(dy)) * 18, 2200, 3800) : clamp(700 + Math.sqrt(Math.abs(dy)) * 20, 1000, 2500);
+    const t0 = performance.now();
+    html.style.scrollBehavior = 'auto';
+    trip = {};
+    const step = (now) => {
+      if (!trip) return;
+      const k = Math.min(1, (now - t0) / dur);
+      scrollTo(0, y0 + dy * easeInOut(k));
+      if (k < 1) trip.raf = requestAnimationFrame(step); else endTrip();
+    };
+    trip.raf = requestAnimationFrame(step);
+  }
+  // ir a una parada: centrada en pantalla (si cabe); la plaza, hasta el fondo y con viaje largo
   const goTo = (el) => {
+    if (typeof el === 'string') el = document.querySelector(el);
     if (!el) return;
-    if (el.id === 'plaza') { scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? 'auto' : 'smooth' }); return; }
+    if (el.id === 'plaza') { travel(html.scrollHeight, true); return; }
     const target = el.id === 'experiencia' ? el.querySelector('.chapter-title') : el;
-    target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    const top = absTop(target), h = target.offsetHeight;
+    travel(h < innerHeight * 0.8 ? top + h / 2 - innerHeight / 2 : top - innerHeight * 0.12);
   };
+  MC.goTo = goTo;
   const go = (d) => goTo(stops[clamp(current() + d, 0, stops.length - 1)]);
   document.getElementById('up').addEventListener('click', () => go(-1));
   document.getElementById('down').addEventListener('click', () => go(1));
