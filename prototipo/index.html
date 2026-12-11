@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Milton Castañeda</title>
   <meta name="description" content="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-es="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-en="Milton Castañeda's CV: application support, logs and incidents, cybersecurity.">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="icon" href="../icono-m.svg?v=3" type="image/svg+xml">
+  <link rel="icon" href="../icono-m-32.png?v=3" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../icono-m-180.png?v=3">
   <script src="idioma.js"></script>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1F1A2B">
@@ -453,13 +453,12 @@
     .mbar, .msheet { display: none; }
     .pz-touch, .pz-stick, .pz-act, .pz-back { display: none; }
     .touch-only { display: none; }
-    @media (pointer: coarse) {
-      .touch-only { display: inline; }
-      .mouse-only { display: none !important; }
-      .plaza.live .pz-touch, .plaza.live .pz-act, .plaza.live .pz-back { display: block; }
-      .plaza .pz-stick { display: block; }
-      .pz-next { display: none; }
-    }
+    /* pantallas táctiles: el script marca html.touch */
+    html.touch .touch-only { display: inline; }
+    html.touch .mouse-only { display: none !important; }
+    html.touch .plaza.live .pz-touch, html.touch .plaza.live .pz-act, html.touch .plaza.live .pz-back { display: block; }
+    html.touch .plaza .pz-stick { display: block; }
+    html.touch .pz-next { display: none; }
 
     @media (max-width: 700px) {
       body { font-size: 15.5px; }
@@ -568,14 +567,17 @@
 
     /* joystick: aparece donde pones el dedo */
     .pz-touch { position: absolute; left: 0; top: 16%; bottom: 0; width: 58%; touch-action: none; z-index: 1; }
-    .pz-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 2; }
-    .pz-stick.on { opacity: 1; }
+    .pz-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 2; }
+    /* en reposo se queda abajo a la izquierda para que se vea dónde está */
+    .plaza.live .pz-stick { opacity: 0.7; }
+    .plaza.live .pz-stick.rest { transition: opacity 0.2s, transform 0.28s ease-out; }
+    .plaza.live .pz-stick.on { opacity: 1; }
     .pz-stick::before {
       content: '';
       position: absolute;
       width: 96px; height: 96px; left: -48px; top: -48px;
-      background: rgba(31, 26, 43, 0.42);
-      box-shadow: inset 0 0 0 3px rgba(238, 232, 245, 0.22);
+      background: rgba(31, 26, 43, 0.6);
+      box-shadow: inset 0 0 0 3px rgba(238, 232, 245, 0.32);
       clip-path: polygon(0 24px, 8px 24px, 8px 8px, 24px 8px, 24px 0, calc(100% - 24px) 0, calc(100% - 24px) 8px, calc(100% - 8px) 8px, calc(100% - 8px) 24px, 100% 24px, 100% calc(100% - 24px), calc(100% - 8px) calc(100% - 24px), calc(100% - 8px) calc(100% - 8px), calc(100% - 24px) calc(100% - 8px), calc(100% - 24px) 100%, 24px 100%, 24px calc(100% - 8px), 8px calc(100% - 8px), 8px calc(100% - 24px), 0 calc(100% - 24px));
     }
     .pz-stick i {
