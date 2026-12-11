@@ -9,6 +9,10 @@
   <meta property="og:description" content="Soporte de aplicaciones, análisis de logs e incidentes, y ciberseguridad. Un CV que se recorre como una calle.">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="https://miltoncastaneda.com">
+  <meta property="og:image" content="https://miltoncastaneda.com/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://miltoncastaneda.com/">
   <meta name="description" content="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-es="CV de Milton Castañeda: soporte de aplicaciones, logs e incidentes, ciberseguridad." data-en="Milton Castañeda's CV: application support, logs and incidents, cybersecurity.">
   <link rel="icon" href="icono-m.svg?v=3" type="image/svg+xml">
@@ -231,6 +235,12 @@
     .projects h3 { font-size: 1.45rem; line-height: 1.05; color: var(--ink); display: inline; margin-right: 0.4rem; }
     .projects p { font-size: 0.95rem; line-height: 1.5; color: var(--soft); margin-top: 0.45rem; }
     .tag-now { font-family: var(--pixel); font-size: 1rem; line-height: 1; color: var(--plum-solid); background: var(--amber); padding: 2px 6px 1px; vertical-align: 3px; }
+
+    /* Con qué trabajo */
+    .kit { margin: 1.2rem 0 0; display: grid; gap: 4px; }
+    .kit div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0 1rem; background: rgba(238, 232, 245, 0.05); padding: 0.75rem 0.9rem; }
+    .kit dt { font-family: var(--pixel); font-size: 1.25rem; line-height: 1.1; color: var(--lilac); }
+    .kit dd { margin: 0; color: var(--soft); font-size: 0.97rem; line-height: 1.5; }
 
     /* Fin del tramo */
     .end p { color: var(--soft); }
@@ -488,6 +498,9 @@
       .creds b { font-size: 1.35rem; }
       .projects article { padding: 0.8rem 0.85rem 0.85rem; }
       .projects h3 { font-size: 1.25rem; }
+      .kit div { grid-template-columns: 1fr; gap: 0.2rem; padding: 0.65rem 0.75rem; }
+      .kit dt { font-size: 1.15rem; }
+      .kit dd { font-size: 0.92rem; }
       .chapter-title p { font-size: 0.88rem; }
       .controls, .side { display: none !important; }
 
@@ -654,6 +667,7 @@
       <li><a href="#estudios"><span class="dot"></span><span data-lang="es">Estudios</span><span data-lang="en">Education</span></a></li>
       <li><a href="#certificaciones"><span class="dot"></span><span data-lang="es">Certificaciones</span><span data-lang="en">Certifications</span></a></li>
       <li><a href="#proyectos"><span class="dot"></span><span data-lang="es">Proyectos</span><span data-lang="en">Projects</span></a></li>
+      <li><a href="#herramientas"><span class="dot"></span><span data-lang="es">Con qué trabajo</span><span data-lang="en">Toolkit</span></a></li>
       <li><a href="#fin"><span class="dot"></span><span data-lang="es">Contacto</span><span data-lang="en">Contact</span></a></li>
       <li class="game-link"><a href="#plaza">
         <svg class="pad" viewBox="0 0 9 7" aria-hidden="true"><path fill="currentColor" d="M1 1h7v1h1v4H8v1H6V6H3v1H1V6H0V2h1zm1 1v1H1v1h1v1h1V4h1V3H3V2zm4 1v1h1V3zm1 1v1h1V4z"/></svg>
@@ -854,6 +868,18 @@
             <p data-lang="es">Detección de procesos en Windows, incluido el pleito con auditpol en sistemas que no están en inglés.</p><p data-lang="en">Process detection on Windows, including the fight with auditpol on systems that are not in English.</p>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="card stop" id="herramientas" data-lamp>
+      <div class="panel">
+        <h2 data-lang="es">Con qué trabajo</h2><h2 data-lang="en">What I work with</h2>
+        <dl class="kit">
+          <div><dt><span data-lang="es">Seguridad y monitoreo</span><span data-lang="en">Security and monitoring</span></dt><dd><span data-lang="es">Wazuh, Zabbix, Grafana, Wireshark, Nmap y Metasploit.</span><span data-lang="en">Wazuh, Zabbix, Grafana, Wireshark, Nmap and Metasploit.</span></dd></div>
+          <div><dt><span data-lang="es">Sistemas y redes</span><span data-lang="en">Systems and networks</span></dt><dd><span data-lang="es">Linux (Rocky y Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP y Extreme Networks.</span><span data-lang="en">Linux (Rocky and Kali), Windows Server, TCP/IP, DNS, HTTP, MPLS, BGP, VoIP and Extreme Networks.</span></dd></div>
+          <div><dt><span data-lang="es">Código</span><span data-lang="en">Code</span></dt><dd><span data-lang="es">Python, Bash, SQL, C y Git.</span><span data-lang="en">Python, Bash, SQL, C and Git.</span></dd></div>
+          <div><dt><span data-lang="es">Idiomas</span><span data-lang="en">Languages</span></dt><dd><span data-lang="es">español nativo, inglés profesional y un neerlandés que va empezando.</span><span data-lang="en">native Spanish, professional English and some beginner Dutch.</span></dd></div>
+        </dl>
       </div>
     </section>
 

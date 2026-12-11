@@ -580,7 +580,7 @@
     if (reduce) frame();
   });
 
-  const stops = [...document.querySelectorAll('#inicio, #quien-soy, #experiencia .chapter-title, .job, #estudios, #certificaciones, #proyectos, #fin, #plaza')];
+  const stops = [...document.querySelectorAll('#inicio, #quien-soy, #experiencia .chapter-title, .job, #estudios, #certificaciones, #proyectos, #herramientas, #fin, #plaza')];
   const current = () => {
     const middle = scrollY + innerHeight / 2;
     let idx = 0;
